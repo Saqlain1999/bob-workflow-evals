@@ -55,3 +55,7 @@ its pinned profile still marks three behaviors `adapter_required` and revision
 conflict refusal `blocked`. A structurally complete runtime assertion cannot
 override those source findings. A later `qualified` adapter result requires a
 reviewed schema that pins the adapter identity and clears each named gap.
+The profile mapping itself is fail-closed evidence: every entry must retain the
+reviewed three fields, a non-empty candidate mechanism, contract order, and a
+status from the protocol vocabulary. A typo or unreviewed field cannot become a
+qualification escape hatch.

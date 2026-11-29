@@ -108,6 +108,13 @@ Backup erasure, privacy/licence
 compliance, durable multi-process safety and production readiness remain
 separate gates.
 
+The selected profile's contract mapping is also part of the evidence boundary.
+Each mapping must keep the exact reviewed fields, contract order, non-empty
+candidate mechanism, and status vocabulary. Only
+`runtime_evidence_required` is currently qualification-eligible. Unknown,
+misspelled, extra, empty, adapter-required, conditional, or blocked mapping
+values fail closed instead of being interpreted as cleared capabilities.
+
 Cleanup evidence must also remain internally consistent for blocked and
 incomplete trials. A record with `cleanup.attempted=false` cannot claim that
 processes stopped, project files were removed, or machine state was removed or

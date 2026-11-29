@@ -187,11 +187,26 @@ def validate_record(record: dict[str, Any], root: Path = ROOT) -> str:
         or profile_mapping_names != expected_behaviors
     ):
         raise RecordError("backend profile contract_mapping must follow the contract behavior order")
-    blocking_mapping_statuses = set(protocol["qualification_blocking_mapping_statuses"])
+    allowed_mapping_statuses = set(protocol["allowed_profile_mapping_statuses"])
+    qualification_eligible_statuses = set(
+        protocol["qualification_eligible_mapping_statuses"]
+    )
+    for item in profile_mapping:
+        require_exact_keys(item, f"profile mapping {item.get('behavior')!r}", {
+            "behavior", "candidate_mechanism", "status",
+        })
+        if not nonempty_text(item.get("candidate_mechanism")):
+            raise RecordError(
+                f"profile mapping {item['behavior']!r} requires a candidate_mechanism"
+            )
+        if item.get("status") not in allowed_mapping_statuses:
+            raise RecordError(
+                f"profile mapping {item['behavior']!r} has an unreviewed status"
+            )
     unresolved_qualification_gates = [
         (item["behavior"], item.get("status"))
         for item in profile_mapping
-        if item.get("status") in blocking_mapping_statuses
+        if item.get("status") not in qualification_eligible_statuses
     ]
     names = [item.get("behavior") for item in behaviors if isinstance(item, dict)]
     if len(names) != len(behaviors) or names != expected_behaviors:

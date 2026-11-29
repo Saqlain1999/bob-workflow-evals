@@ -89,6 +89,10 @@ Likewise, runtime assertions cannot turn source-known `adapter_required` or
 available only for incomplete or blocked evidence where the profile permits it.
 A later adapter-based qualification needs a reviewed schema that pins the exact
 adapter identity and clears each named source gap.
+Profile contract mappings are trusted qualification inputs: preserve their exact
+three-field shape, contract order, non-empty mechanism, and reviewed status
+vocabulary. Unknown, misspelled, empty, or extra mapping values must fail closed;
+they cannot silently become evidence that a source gap was cleared.
 
 Explain the problem, the proposed change, and the observed checks. Avoid
 unnecessary package dependencies, model SDKs, credentials, and network calls.
