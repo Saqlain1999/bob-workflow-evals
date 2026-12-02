@@ -115,6 +115,14 @@ candidate mechanism, and status vocabulary. Only
 misspelled, extra, empty, adapter-required, conditional, or blocked mapping
 values fail closed instead of being interpreted as cleared capabilities.
 
+The protocol also pins the complete byte identity of the backend-neutral
+contract and both allowed backend profiles. Validation stops before using an
+input whose SHA-256 differs. This prevents a local edit from changing a known
+adapter or source gap to an otherwise allowed status, or shrinking the contract,
+without an explicit reviewed schema and pin update.
+Those three JSON inputs are checked out with LF line endings on every host so
+their byte identities remain portable across the hosted operating-system matrix.
+
 Cleanup evidence must also remain internally consistent for blocked and
 incomplete trials. A record with `cleanup.attempted=false` cannot claim that
 processes stopped, project files were removed, or machine state was removed or

@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 from datetime import datetime
+import hashlib
 import json
 from pathlib import Path
 import re
@@ -30,10 +31,21 @@ def reject_duplicate_names(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     return value
 
 
-def load_object(path: Path, label: str) -> dict[str, Any]:
+def load_object(
+    path: Path,
+    label: str,
+    expected_sha256: str | None = None,
+) -> dict[str, Any]:
     try:
+        content = path.read_bytes()
+        if expected_sha256 is not None:
+            observed_sha256 = hashlib.sha256(content).hexdigest()
+            if observed_sha256 != expected_sha256:
+                raise RecordError(
+                    f"{label} bytes do not match the reviewed SHA-256 pin"
+                )
         value = json.loads(
-            path.read_text(encoding="utf-8"),
+            content.decode("utf-8"),
             object_pairs_hook=reject_duplicate_names,
         )
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
@@ -84,7 +96,24 @@ def parse_utc_timestamp(value: Any) -> datetime | None:
 
 def validate_record(record: dict[str, Any], root: Path = ROOT) -> str:
     protocol = load_object(root / PROTOCOL_PATH.relative_to(ROOT), "runtime protocol")
-    contract = load_object(root / protocol["contract_path"], "project-memory contract")
+    reviewed_input_sha256 = require_object(protocol, "reviewed_input_sha256")
+    reviewed_input_paths = {
+        protocol["contract_path"],
+        *protocol["allowed_backend_profiles"],
+    }
+    require_exact_keys(
+        reviewed_input_sha256,
+        "reviewed_input_sha256",
+        reviewed_input_paths,
+    )
+    for path, digest in reviewed_input_sha256.items():
+        if not isinstance(digest, str) or SHA256.fullmatch(digest) is None:
+            raise RecordError(f"reviewed input {path!r} requires a lowercase SHA-256")
+    contract = load_object(
+        root / protocol["contract_path"],
+        "project-memory contract",
+        reviewed_input_sha256[protocol["contract_path"]],
+    )
 
     require_exact_keys(record, "record", {
         "schema_version", "protocol_id", "run_id", "observed_at_utc", "backend_profile",
@@ -101,7 +130,11 @@ def validate_record(record: dict[str, Any], root: Path = ROOT) -> str:
     profile_rel = record.get("backend_profile")
     if profile_rel not in protocol["allowed_backend_profiles"]:
         raise RecordError("backend_profile is not an allowed pinned profile")
-    profile = load_object(root / profile_rel, "backend profile")
+    profile = load_object(
+        root / profile_rel,
+        "backend profile",
+        reviewed_input_sha256[profile_rel],
+    )
     if record.get("backend_qualification_id") != profile.get("qualification_id"):
         raise RecordError("backend_qualification_id does not match the profile")
     execution_block = protocol["execution_blocked_profiles"].get(profile_rel)

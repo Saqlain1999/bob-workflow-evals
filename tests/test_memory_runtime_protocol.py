@@ -1,6 +1,7 @@
 """Controls for the non-executing project-memory runtime evidence protocol."""
 
 import copy
+import hashlib
 import json
 from pathlib import Path
 import shutil
@@ -147,10 +148,62 @@ class MemoryRuntimeProtocolTests(unittest.TestCase):
             "qualifications/engram-v3.7.2/profile.json",
             "qualifications/basic-memory-v1.0.0/profile.json",
         ])
-        self.assertEqual(protocol["schema_version"], 9)
-        self.assertEqual(self.record["schema_version"], 9)
+        self.assertEqual(protocol["schema_version"], 10)
+        self.assertEqual(self.record["schema_version"], 10)
         contract = json.loads((ROOT / protocol["contract_path"]).read_text(encoding="utf-8"))
         self.assertEqual([item["behavior"] for item in self.record["behaviors"]], contract["required_behaviors"])
+
+    def test_contract_and_profiles_require_exact_reviewed_bytes(self) -> None:
+        required_paths = (
+            "scripts/validate_memory_trial.py",
+            "qualifications/memory-runtime-trial-v1/protocol.json",
+            "qualifications/engram-v3.7.2/profile.json",
+            "qualifications/basic-memory-v1.0.0/profile.json",
+            "fixtures/bob-project-memory/contract.json",
+        )
+        mutations = (
+            (
+                "allowed profile status",
+                "qualifications/engram-v3.7.2/profile.json",
+                lambda value: [
+                    item.update({"status": "runtime_evidence_required"})
+                    for item in value["contract_mapping"]
+                ],
+                self.executed(),
+                "backend profile bytes",
+            ),
+            (
+                "contract behavior removal",
+                "fixtures/bob-project-memory/contract.json",
+                lambda value: value["required_behaviors"].pop(),
+                self.record,
+                "project-memory contract bytes",
+            ),
+        )
+        for label, changed_path, mutate, record, message in mutations:
+            with self.subTest(label=label), tempfile.TemporaryDirectory(
+                prefix="memory-reviewed-input-control-"
+            ) as directory:
+                trial_root = Path(directory)
+                for relative in required_paths:
+                    target = trial_root / relative
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copy2(ROOT / relative, target)
+                target = trial_root / changed_path
+                value = json.loads(target.read_text(encoding="utf-8"))
+                mutate(value)
+                target.write_text(json.dumps(value), encoding="utf-8")
+                record_path = trial_root / "record.json"
+                record_path.write_text(json.dumps(record), encoding="utf-8")
+                before = record_path.read_bytes()
+                result = subprocess.run(
+                    [sys.executable, "-B", str(trial_root / "scripts/validate_memory_trial.py"), str(record_path)],
+                    cwd=str(trial_root), text=True, capture_output=True,
+                    timeout=10, check=False,
+                )
+                self.assertEqual(record_path.read_bytes(), before)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn(message, result.stderr)
 
     def test_superseded_engram_alpha_profile_is_rejected(self) -> None:
         self.record.update({
@@ -366,6 +419,12 @@ class MemoryRuntimeProtocolTests(unittest.TestCase):
                 profile = json.loads(profile_path.read_text(encoding="utf-8"))
                 mutate(profile)
                 profile_path.write_text(json.dumps(profile), encoding="utf-8")
+                protocol_path = trial_root / "qualifications/memory-runtime-trial-v1/protocol.json"
+                protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+                protocol["reviewed_input_sha256"][
+                    "qualifications/engram-v3.7.2/profile.json"
+                ] = hashlib.sha256(profile_path.read_bytes()).hexdigest()
+                protocol_path.write_text(json.dumps(protocol), encoding="utf-8")
                 record_path = trial_root / "record.json"
                 record_path.write_text(json.dumps(self.executed()), encoding="utf-8")
                 before = record_path.read_bytes()

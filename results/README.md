@@ -59,3 +59,6 @@ The profile mapping itself is fail-closed evidence: every entry must retain the
 reviewed three fields, a non-empty candidate mechanism, contract order, and a
 status from the protocol vocabulary. A typo or unreviewed field cannot become a
 qualification escape hatch.
+The protocol additionally pins the exact SHA-256 of the contract and both
+profiles. Even an allowed status such as `runtime_evidence_required` cannot be
+substituted locally for a reviewed gap without an explicit schema and pin change.

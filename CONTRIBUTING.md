@@ -93,6 +93,10 @@ Profile contract mappings are trusted qualification inputs: preserve their exact
 three-field shape, contract order, non-empty mechanism, and reviewed status
 vocabulary. Unknown, misspelled, empty, or extra mapping values must fail closed;
 they cannot silently become evidence that a source gap was cleared.
+The runtime protocol also pins the exact bytes of the backend-neutral contract
+and each allowed backend profile. Recalculate those SHA-256 values only as part
+of an explicit reviewed schema change; never let a local profile or contract edit
+change an evidence decision implicitly.
 
 Explain the problem, the proposed change, and the observed checks. Avoid
 unnecessary package dependencies, model SDKs, credentials, and network calls.
