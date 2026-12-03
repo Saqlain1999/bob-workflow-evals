@@ -1,6 +1,6 @@
 # Local software validation
 
-## Backend-neutral memory runtime evidence protocol — updated 2 December 2026 (UTC)
+## Backend-neutral memory runtime evidence protocol — updated 3 December 2026 (UTC)
 
 The protocol binds a later authorized project-memory trial to its exact
 reviewed profile and digest, the SHA-256 actually observed from a later artifact,
@@ -16,9 +16,9 @@ Observed on Linux with Python 3.12.14:
 
 | Check | Observed result |
 | --- | --- |
-| ResourceWarning-fatal combined suite | 90/90 passed |
-| Runtime-protocol focused suite | 25/25 passed |
-| Git-less exact-content archive | 90/90 passed |
+| ResourceWarning-fatal combined suite | 91/91 passed |
+| Runtime-protocol focused suite | 26/26 passed |
+| Git-less exact-content archive | 91/91 passed |
 | Python 3.10 grammar | 20 files parsed |
 | JSON syntax | 7 files parsed |
 | Local Markdown links | 33 links across 28 files; no missing targets |
@@ -33,9 +33,10 @@ Observed on Linux with Python 3.12.14:
 | Source-gate qualification control | Schema 7 accepted a constructed qualified Engram result despite three `adapter_required` mappings and blocked revision-conflict refusal; schema 8 permits incomplete/blocked execution evidence but rejects qualification until a reviewed pinned adapter or revised profile clears every named gap |
 | Profile-vocabulary control | Schema 8 treated an unknown or misspelled mapping status as non-blocking; schema 9 requires exact mapping fields, contract order, non-empty mechanism and a reviewed status, with only `runtime_evidence_required` qualification-eligible |
 | Reviewed-input identity control | Schema 9 accepted a locally edited Engram profile after its known gaps were changed to the allowed `runtime_evidence_required` status; schema 10 verifies the exact SHA-256 of the contract and both profiles before any of their contents can influence a decision |
+| Qualification-policy identity control | Schema 10 accepted a locally edited protocol after every reviewed profile status was made qualification-eligible; schema 11 checks the complete protocol against a reviewed code-level SHA-256 before record evaluation |
 | Downloaded-byte identity control | The schema-4 validator accepted a constructed qualified result with only the expected profile digest and `asset_digest_verified=true`; schema 5 requires a lowercase observed SHA-256 equal to the pinned digest plus a non-secret verification-evidence reference |
 | Cleanup-state control | `cleanup.attempted=false` rejects claimed process, project-file, or machine-state cleanup outcomes |
-| Manual-approval control | Schema 10 rejects any enabled lifecycle hook, including permission-resolution hooks that could approve without user interaction |
+| Manual-approval control | Schema 11 rejects any enabled lifecycle hook, including permission-resolution hooks that could approve without user interaction |
 | Source-gate execution control | Basic Memory v1.0.0 remains valid only as an unchanged `not_run` binding; every executed decision is rejected while its exact profile records unconfined cross-project traversal |
 
 The controls cover exact profile/contract binding, expected/observed digest and authorization
@@ -73,6 +74,10 @@ that removes a behavior or changes a known gap to an otherwise allowed status is
 rejected before that input can affect the decision.
 `.gitattributes` fixes the three pinned JSON inputs to LF line endings so the
 same byte identities apply to Linux, macOS, and Windows checkouts.
+The complete protocol is independently pinned by the validator. A JSON-only
+change to eligibility, safeguards, source blocks, or reviewed-input digests is
+rejected before the altered policy can influence a record decision. Its LF
+checkout rule keeps that code-level byte pin stable on every hosted platform.
 
 This is protocol-validation evidence. It is not a third-party download,
 installation, runtime trial, live Bob observation, backend qualification,

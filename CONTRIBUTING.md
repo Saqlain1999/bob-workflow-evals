@@ -97,6 +97,9 @@ The runtime protocol also pins the exact bytes of the backend-neutral contract
 and each allowed backend profile. Recalculate those SHA-256 values only as part
 of an explicit reviewed schema change; never let a local profile or contract edit
 change an evidence decision implicitly.
+The validator also pins the complete protocol bytes in reviewed code. Any
+qualification-policy change therefore requires an explicit protocol schema and
+validator pin update; do not make a data-only edit to loosen an evidence gate.
 
 Explain the problem, the proposed change, and the observed checks. Avoid
 unnecessary package dependencies, model SDKs, credentials, and network calls.

@@ -15,6 +15,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL_PATH = ROOT / "qualifications" / "memory-runtime-trial-v1" / "protocol.json"
+REVIEWED_PROTOCOL_SHA256 = "952a1dabbbb06036ad04e73fceb6a3d61b1baa2e588dcef860860bcb83b0083b"
 
 
 class RecordError(ValueError):
@@ -95,7 +96,11 @@ def parse_utc_timestamp(value: Any) -> datetime | None:
 
 
 def validate_record(record: dict[str, Any], root: Path = ROOT) -> str:
-    protocol = load_object(root / PROTOCOL_PATH.relative_to(ROOT), "runtime protocol")
+    protocol = load_object(
+        root / PROTOCOL_PATH.relative_to(ROOT),
+        "runtime protocol",
+        REVIEWED_PROTOCOL_SHA256,
+    )
     reviewed_input_sha256 = require_object(protocol, "reviewed_input_sha256")
     reviewed_input_paths = {
         protocol["contract_path"],

@@ -122,6 +122,10 @@ adapter or source gap to an otherwise allowed status, or shrinking the contract,
 without an explicit reviewed schema and pin update.
 Those three JSON inputs are checked out with LF line endings on every host so
 their byte identities remain portable across the hosted operating-system matrix.
+The validator separately pins the complete protocol bytes in code and checks
+that JSON file out with LF line endings on every host. A local
+data-only edit cannot expand qualification eligibility, change safeguards, or
+replace the reviewed input pins without an explicit validator update.
 
 Cleanup evidence must also remain internally consistent for blocked and
 incomplete trials. A record with `cleanup.attempted=false` cannot claim that

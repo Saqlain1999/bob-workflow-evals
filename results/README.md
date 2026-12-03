@@ -62,3 +62,5 @@ qualification escape hatch.
 The protocol additionally pins the exact SHA-256 of the contract and both
 profiles. Even an allowed status such as `runtime_evidence_required` cannot be
 substituted locally for a reviewed gap without an explicit schema and pin change.
+The validator also code-pins the complete protocol: changing eligibility or
+safeguard policy in JSON alone invalidates the protocol before record evaluation.
