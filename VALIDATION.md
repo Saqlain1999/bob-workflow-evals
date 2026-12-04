@@ -1,5 +1,95 @@
 # Local software validation
 
+## Backend-neutral memory runtime evidence protocol — updated 4 December 2026 (UTC)
+
+The protocol binds a later authorized project-memory trial to its exact
+reviewed profile and digest, the SHA-256 actually observed from a later artifact,
+the ten `bob-project-memory-v1` behaviours,
+side-effect and MCP initialization-instruction observations, cleanup, and a
+fail-closed claim decision. The protocol was replayed onto the reconciled
+Basic Memory predecessor and rebound from the removed Engram Alpha v0.11.0
+profile to the current reviewed Engram v3.7.2 profile. The
+included record remains unauthorized and `not_run`; the validator reads JSON
+only and starts no backend or Bob process.
+
+Observed on Linux with Python 3.12.14:
+
+| Check | Observed result |
+| --- | --- |
+| ResourceWarning-fatal combined suite | 91/91 passed |
+| Runtime-protocol focused suite | 26/26 passed |
+| Git-less exact-content archive | 91/91 passed |
+| Python 3.10 grammar | 20 files parsed |
+| JSON syntax | 7 files parsed |
+| Local Markdown links | 33 links across 28 files; no missing targets |
+| Template validation | Exact Engram v3.7.2 template and Basic Memory v1.0.0 rebinding valid as `not_run`; record bytes unchanged |
+| Supersession control | Engram Alpha v0.11.0 profile rejected before profile loading; no missing legacy file can become trial evidence |
+| JSON ambiguity control | Conflicting top-level and nested duplicate object names rejected with source bytes unchanged |
+| Schema ambiguity control | Unknown top-level, claim, and per-behavior fields rejected instead of remaining unchecked evidence |
+| Unexecuted-state control | `not_run` rejects run ID, host identity, client name/version, explicit trust, verified assets, observations and cleanup claims |
+| Executed identity/time control | The pre-fix validator accepted a constructed qualified result without an observation time or distinct host ID; schema 4 requires both, and missing, malformed, offset and impossible timestamps fail closed |
+| Client identity control | Schema 5 accepted a constructed qualified `direct_mcp` result without an implementation name or version; schema 6 requires both for every executed result and keeps both null before execution |
+| Artifact chronology control | Schema 6 accepted a constructed qualified observation dated before the pinned artifact release; schema 7 rejects pre-release executed evidence and accepts the exact release boundary |
+| Source-gate qualification control | Schema 7 accepted a constructed qualified Engram result despite three `adapter_required` mappings and blocked revision-conflict refusal; schema 8 permits incomplete/blocked execution evidence but rejects qualification until a reviewed pinned adapter or revised profile clears every named gap |
+| Profile-vocabulary control | Schema 8 treated an unknown or misspelled mapping status as non-blocking; schema 9 requires exact mapping fields, contract order, non-empty mechanism and a reviewed status, with only `runtime_evidence_required` qualification-eligible |
+| Reviewed-input identity control | Schema 9 accepted a locally edited Engram profile after its known gaps were changed to the allowed `runtime_evidence_required` status; schema 10 verifies the exact SHA-256 of the contract and both profiles before any of their contents can influence a decision |
+| Qualification-policy identity control | Schema 10 accepted a locally edited protocol after every reviewed profile status was made qualification-eligible; schema 11 checks the complete protocol against a reviewed code-level SHA-256 before record evaluation |
+| Adapter provenance control | Schema 11 accepted an executed incomplete record whose rationale attributed behavior to an unidentified adapter because the record had no adapter identity; schema 12 requires explicit adapter use and an exact reviewed ID, source commit, artifact digest and evidence reference, while reviewing no adapter and therefore failing all adapter-use claims closed |
+| Downloaded-byte identity control | The schema-4 validator accepted a constructed qualified result with only the expected profile digest and `asset_digest_verified=true`; schema 5 requires a lowercase observed SHA-256 equal to the pinned digest plus a non-secret verification-evidence reference |
+| Cleanup-state control | `cleanup.attempted=false` rejects claimed process, project-file, or machine-state cleanup outcomes |
+| Manual-approval control | Schema 11 rejects any enabled lifecycle hook, including permission-resolution hooks that could approve without user interaction |
+| Source-gate execution control | Basic Memory v1.0.0 remains valid only as an unchanged `not_run` binding; every executed decision is rejected while its exact profile records unconfined cross-project traversal |
+
+The controls cover exact profile/contract binding, expected/observed digest and authorization
+failures, forbidden global/automatic settings, missing/duplicate/reordered
+behaviours, incomplete evidence, cleanup and side-effect requirements, blocked
+decisions, contradictory unattempted-cleanup outcomes, run, observation-time,
+artifact-release chronology, and executed-host identity, exact client
+implementation/version, client-mode
+matching, live Bob trust/observation evidence for blocked and incomplete as well as
+qualified trials, non-interactive Bob rejection, production-readiness rejection,
+record preservation, and rejection of the superseded Engram profile. Hosted
+exact-head results belong in the pull request. The shared strict loader applies
+to submitted records and the protocol, contract, and profile files it binds.
+The runtime record itself has an exact allowed field set at every object depth;
+schema extensions require a reviewed version change instead of an ignored field.
+The lifecycle-hook safeguard covers global, workspace, plugin, and policy hooks;
+the protocol stops instead of assuming a hook-resolved action was manually
+approved.
+The digest fields distinguish the reviewed expected value from the value
+actually observed for a later artifact. Structural validation rejects a missing,
+malformed, mismatched, or unreferenced observation; it cannot attest that the
+recorded command, bytes, or evidence reference is truthful.
+The protocol also carries the profile's source block into runtime eligibility:
+execution authorization and a verified digest cannot make Basic Memory v1.0.0
+executable while its project-separation gate remains `blocked_by_source`.
+It also carries source-known adapter and blocked contract mappings into the
+qualification decision: Engram can collect incomplete or blocked runtime
+evidence, but cannot qualify without a reviewed schema that pins an adapter or a
+revised source profile that clears those gaps.
+Unknown mapping statuses and fields also fail closed: a typo or unchecked
+override cannot convert an adapter or source gap into qualification eligibility.
+Allowed vocabulary is not enough on its own: the contract and both backend
+profiles must also match their reviewed byte-level SHA-256 pins. A local edit
+that removes a behavior or changes a known gap to an otherwise allowed status is
+rejected before that input can affect the decision.
+`.gitattributes` fixes the three pinned JSON inputs to LF line endings so the
+same byte identities apply to Linux, macOS, and Windows checkouts.
+The complete protocol is independently pinned by the validator. A JSON-only
+change to eligibility, safeguards, source blocks, or reviewed-input digests is
+rejected before the altered policy can influence a record decision. Its LF
+checkout rule keeps that code-level byte pin stable on every hosted platform.
+Schema 12 also makes adapter provenance part of the exact record shape. The
+current reviewed-adapter registry is empty, so direct backend observations may
+remain incomplete or blocked but a record cannot attribute behavior to an
+unidentified adapter. A later adapter review must add exact source and artifact
+pins and separately clear each profile mapping gap; identity alone is not
+qualification evidence.
+
+This is protocol-validation evidence. It is not a third-party download,
+installation, runtime trial, live Bob observation, backend qualification,
+licence/privacy review, or production-readiness result.
+
 ## Basic Memory v1.0.0 source qualification gate — updated 23 November 2026 (UTC)
 
 The Basic Memory gate pins the exact v1.0.0 source commit and published wheel

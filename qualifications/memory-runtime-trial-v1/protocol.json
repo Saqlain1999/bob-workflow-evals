@@ -1,0 +1,42 @@
+{
+  "schema_version": 12,
+  "protocol_id": "bob-project-memory-runtime-trial-v1",
+  "contract_path": "fixtures/bob-project-memory/contract.json",
+  "allowed_backend_profiles": [
+    "qualifications/engram-v3.7.2/profile.json",
+    "qualifications/basic-memory-v1.0.0/profile.json"
+  ],
+  "reviewed_input_sha256": {
+    "fixtures/bob-project-memory/contract.json": "7c97b57ae4c5f747d6082dc1c687b5bb135a5a52fe5111dd4650cf2bcadf8dcd",
+    "qualifications/engram-v3.7.2/profile.json": "5d139859303c0b44e9f76473cbff1b5374cf4dd263897650196bfea1e906f43f",
+    "qualifications/basic-memory-v1.0.0/profile.json": "1a47a2565f1218b2a6e0830bc69581ad4aab6d3bc94511885788a2ce2e54d662"
+  },
+  "execution_blocked_profiles": {
+    "qualifications/basic-memory-v1.0.0/profile.json": {
+      "profile_decision": "defer_pending_project_confinement",
+      "gate": "project_separation_gate",
+      "gate_state": "blocked_by_source",
+      "reason": "Basic Memory v1.0.0 context traversal is not project-confined; retain only not_run source binding until a reviewed confined artifact or wrapper passes the A-to-B disclosure fixture."
+    }
+  },
+  "reviewed_adapters": {},
+  "allowed_decisions": ["not_run", "incomplete", "blocked", "qualified"],
+  "allowed_behavior_statuses": ["not_run", "pass", "fail", "blocked"],
+  "allowed_clients": ["not_run", "direct_mcp", "ibm_bob"],
+  "allowed_client_modes": ["not_run", "direct_mcp", "ide_interactive", "shell_interactive", "shell_non_interactive"],
+  "allowed_profile_mapping_statuses": ["runtime_evidence_required", "adapter_required", "blocked", "blocked_by_source", "runtime_evidence_required_after_confinement"],
+  "qualification_eligible_mapping_statuses": ["runtime_evidence_required"],
+  "required_safeguards": {
+    "constructed_public_data_only": true,
+    "credentials_used": false,
+    "paid_services_used": false,
+    "global_settings_changed": false,
+    "cloud_sync_enabled": false,
+    "transcript_capture_enabled": false,
+    "automatic_tool_approval": false,
+    "lifecycle_hooks_enabled": false
+  },
+  "qualification_rule": "The validator must first match this complete protocol file to its reviewed code-level SHA-256 pin. Execution additionally requires a backend profile that is not blocked by its source gate, an exact run ID, a valid UTC observation time at or after the pinned artifact release time, a distinct non-secret host ID, the observed client implementation name and version, the lowercase SHA-256 actually observed for the artifact, and a non-empty digest-verification evidence reference. The observed SHA-256 must match the reviewed profile digest. The contract and both backend profiles must match their exact reviewed byte-level SHA-256 pins before they can influence a decision. Every profile mapping must use the exact reviewed fields and status vocabulary; missing, extra, misspelled, empty, or unreviewed mapping values fail closed. Every record explicitly states whether an adapter was used. Adapter-backed evidence requires an adapter ID, source commit and artifact digest that exactly match a reviewed protocol pin plus a non-secret identity-evidence reference; this schema reviews no adapter, so adapter use fails closed. Qualified additionally requires every mapping to have the explicitly eligible runtime_evidence_required status, explicit execution authorization, exact asset-digest verification, every backend-neutral behavior passing with non-empty evidence, observed process/file/network/model-download effects, recorded MCP initialization instructions, and successful cleanup. Runtime assertions cannot override source-known gaps. It never establishes production readiness.",
+  "live_bob_rule": "Every executed IBM Bob record, including blocked or incomplete trials, requires an interactive IDE or Shell mode, the observed Bob client implementation name and version, explicit workspace trust, lifecycle hooks disabled, and live_bob_observed=true. The observation does not imply backend qualification. Shell non-interactive mode is excluded because its pre-approved tools conflict with this protocol's manual-approval safeguard.",
+  "evidence_boundary": "This protocol validates a record. It does not authorize, install, download, configure, start, stop, or remove a backend or Bob client."
+}
