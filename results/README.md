@@ -45,7 +45,11 @@ source section must also record the lowercase SHA-256 actually observed from
 the artifact and a non-secret evidence reference for that verification; the
 observed digest must equal the reviewed profile digest. A Boolean verification
 claim alone is rejected. The validator does not run or qualify a backend. The
-current schema also requires
+record also declares adapter use explicitly. Adapter-backed evidence requires
+an ID, source commit and artifact digest matching a reviewed protocol pin plus a
+non-secret identity-evidence reference. Schema 12 reviews no adapter, so an
+adapter-use claim is rejected; direct backend evidence keeps the adapter fields
+null. The current schema also requires
 lifecycle hooks to be disabled so a permission hook cannot substitute for a
 manual approval. Cleanup outcomes are
 valid only when `cleanup.attempted=true`; an unattempted cleanup cannot claim

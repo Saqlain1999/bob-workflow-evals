@@ -196,6 +196,7 @@ those gates. Basic Memory v1.0.0 may bind only as `not_run`
 until project confinement passes its source gate. The read-only validator checks
 the exact source/digest binding, code-pinned byte identity for the qualification
 protocol, byte-level SHA-256 identity for the reviewed contract and profiles,
+explicit fail-closed adapter use and exact reviewed adapter identity,
 the exact profile-mapping shape and status vocabulary,
 all ten behaviours, safety boundaries, side
 effects (including MCP initialization instructions), cleanup, claim level, and

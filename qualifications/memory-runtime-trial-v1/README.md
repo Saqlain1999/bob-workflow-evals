@@ -108,6 +108,15 @@ Backup erasure, privacy/licence
 compliance, durable multi-process safety and production readiness remain
 separate gates.
 
+Every record also states explicitly whether an adapter was used. Adapter-backed
+evidence must name an adapter ID, exact source commit and artifact SHA-256 that
+match a reviewed protocol pin, plus a non-secret identity-evidence reference.
+Schema 12 reviews no adapter, so any adapter-use claim fails closed; direct
+backend observations keep `adapter.used=false` and all adapter identity fields
+null. This prevents an incomplete or blocked narrative from attributing behavior
+to an unidentified adapter while leaving the backend trial itself available.
+It does not implement, execute, or qualify an adapter.
+
 The selected profile's contract mapping is also part of the evidence boundary.
 Each mapping must keep the exact reviewed fields, contract order, non-empty
 candidate mechanism, and status vocabulary. Only

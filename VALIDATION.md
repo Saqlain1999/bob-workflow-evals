@@ -1,6 +1,6 @@
 # Local software validation
 
-## Backend-neutral memory runtime evidence protocol — updated 3 December 2026 (UTC)
+## Backend-neutral memory runtime evidence protocol — updated 4 December 2026 (UTC)
 
 The protocol binds a later authorized project-memory trial to its exact
 reviewed profile and digest, the SHA-256 actually observed from a later artifact,
@@ -34,6 +34,7 @@ Observed on Linux with Python 3.12.14:
 | Profile-vocabulary control | Schema 8 treated an unknown or misspelled mapping status as non-blocking; schema 9 requires exact mapping fields, contract order, non-empty mechanism and a reviewed status, with only `runtime_evidence_required` qualification-eligible |
 | Reviewed-input identity control | Schema 9 accepted a locally edited Engram profile after its known gaps were changed to the allowed `runtime_evidence_required` status; schema 10 verifies the exact SHA-256 of the contract and both profiles before any of their contents can influence a decision |
 | Qualification-policy identity control | Schema 10 accepted a locally edited protocol after every reviewed profile status was made qualification-eligible; schema 11 checks the complete protocol against a reviewed code-level SHA-256 before record evaluation |
+| Adapter provenance control | Schema 11 accepted an executed incomplete record whose rationale attributed behavior to an unidentified adapter because the record had no adapter identity; schema 12 requires explicit adapter use and an exact reviewed ID, source commit, artifact digest and evidence reference, while reviewing no adapter and therefore failing all adapter-use claims closed |
 | Downloaded-byte identity control | The schema-4 validator accepted a constructed qualified result with only the expected profile digest and `asset_digest_verified=true`; schema 5 requires a lowercase observed SHA-256 equal to the pinned digest plus a non-secret verification-evidence reference |
 | Cleanup-state control | `cleanup.attempted=false` rejects claimed process, project-file, or machine-state cleanup outcomes |
 | Manual-approval control | Schema 11 rejects any enabled lifecycle hook, including permission-resolution hooks that could approve without user interaction |
@@ -78,6 +79,12 @@ The complete protocol is independently pinned by the validator. A JSON-only
 change to eligibility, safeguards, source blocks, or reviewed-input digests is
 rejected before the altered policy can influence a record decision. Its LF
 checkout rule keeps that code-level byte pin stable on every hosted platform.
+Schema 12 also makes adapter provenance part of the exact record shape. The
+current reviewed-adapter registry is empty, so direct backend observations may
+remain incomplete or blocked but a record cannot attribute behavior to an
+unidentified adapter. A later adapter review must add exact source and artifact
+pins and separately clear each profile mapping gap; identity alone is not
+qualification evidence.
 
 This is protocol-validation evidence. It is not a third-party download,
 installation, runtime trial, live Bob observation, backend qualification,

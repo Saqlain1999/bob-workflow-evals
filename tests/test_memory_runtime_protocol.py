@@ -162,8 +162,9 @@ class MemoryRuntimeProtocolTests(unittest.TestCase):
             "qualifications/engram-v3.7.2/profile.json",
             "qualifications/basic-memory-v1.0.0/profile.json",
         ])
-        self.assertEqual(protocol["schema_version"], 11)
-        self.assertEqual(self.record["schema_version"], 11)
+        self.assertEqual(protocol["schema_version"], 12)
+        self.assertEqual(self.record["schema_version"], 12)
+        self.assertEqual(protocol["reviewed_adapters"], {})
         contract = json.loads((ROOT / protocol["contract_path"]).read_text(encoding="utf-8"))
         self.assertEqual([item["behavior"] for item in self.record["behaviors"]], contract["required_behaviors"])
 
@@ -250,6 +251,85 @@ class MemoryRuntimeProtocolTests(unittest.TestCase):
             self.assertEqual(record_path.read_bytes(), before)
             self.assertEqual(result.returncode, 2)
             self.assertIn("runtime protocol bytes", result.stderr)
+
+    def test_adapter_use_requires_exact_reviewed_identity(self) -> None:
+        record = self.executed(decision="incomplete")
+        record["behaviors"][-1]["status"] = "not_run"
+        record["behaviors"][-1]["evidence"] = None
+        record["decision_rationale"] = "An unidentified adapter supplied observed behavior"
+        record["adapter"] = {
+            "used": True,
+            "adapter_id": "unreviewed-engram-adapter",
+            "source_commit": "1" * 40,
+            "artifact_sha256": "2" * 64,
+            "identity_evidence": "constructed adapter digest evidence",
+        }
+        result = self.write_and_validate(record)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("not a reviewed pinned adapter", result.stderr)
+
+        record["adapter"]["used"] = False
+        result = self.write_and_validate(record)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("unused adapter cannot claim", result.stderr)
+
+        required_paths = (
+            "scripts/validate_memory_trial.py",
+            "qualifications/memory-runtime-trial-v1/protocol.json",
+            "qualifications/engram-v3.7.2/profile.json",
+            "qualifications/basic-memory-v1.0.0/profile.json",
+            "fixtures/bob-project-memory/contract.json",
+        )
+        with tempfile.TemporaryDirectory(prefix="memory-adapter-identity-control-") as directory:
+            trial_root = Path(directory)
+            for relative in required_paths:
+                target = trial_root / relative
+                target.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(ROOT / relative, target)
+            protocol_path = trial_root / "qualifications/memory-runtime-trial-v1/protocol.json"
+            protocol = json.loads(protocol_path.read_text(encoding="utf-8"))
+            protocol["reviewed_adapters"] = {
+                "reviewed-test-adapter": {
+                    "source_commit": "1" * 40,
+                    "artifact_sha256": "2" * 64,
+                }
+            }
+            protocol_path.write_text(json.dumps(protocol), encoding="utf-8")
+            self.repin_protocol_for_trial(trial_root)
+
+            record["adapter"] = {
+                "used": True,
+                "adapter_id": "reviewed-test-adapter",
+                "source_commit": "1" * 40,
+                "artifact_sha256": "2" * 64,
+                "identity_evidence": "constructed adapter digest evidence",
+            }
+            record_path = trial_root / "record.json"
+
+            def validate_trial(candidate: dict) -> subprocess.CompletedProcess:
+                record_path.write_text(json.dumps(candidate), encoding="utf-8")
+                before = record_path.read_bytes()
+                completed = subprocess.run(
+                    [sys.executable, "-B", str(trial_root / "scripts/validate_memory_trial.py"), str(record_path)],
+                    cwd=str(trial_root), text=True, capture_output=True,
+                    timeout=10, check=False,
+                )
+                self.assertEqual(record_path.read_bytes(), before)
+                return completed
+
+            result = validate_trial(record)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            for key, value, message in (
+                ("source_commit", "3" * 40, "source commit"),
+                ("artifact_sha256", "4" * 64, "artifact digest"),
+                ("identity_evidence", None, "identity-evidence"),
+            ):
+                with self.subTest(adapter_identity=key):
+                    changed = copy.deepcopy(record)
+                    changed["adapter"][key] = value
+                    result = validate_trial(changed)
+                    self.assertEqual(result.returncode, 2)
+                    self.assertIn(message, result.stderr)
 
     def test_superseded_engram_alpha_profile_is_rejected(self) -> None:
         self.record.update({

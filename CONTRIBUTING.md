@@ -89,6 +89,12 @@ Likewise, runtime assertions cannot turn source-known `adapter_required` or
 available only for incomplete or blocked evidence where the profile permits it.
 A later adapter-based qualification needs a reviewed schema that pins the exact
 adapter identity and clears each named source gap.
+Every runtime record must declare adapter use explicitly. An adapter-backed
+record needs an ID, exact source commit and artifact digest matching a reviewed
+protocol pin, plus a non-secret identity-evidence reference. Do not hide an
+unreviewed adapter behind behavior evidence or decision rationale. Until a
+schema reviews an adapter, keep `adapter.used=false` and all identity fields
+null; direct backend evidence may still be recorded as incomplete or blocked.
 Profile contract mappings are trusted qualification inputs: preserve their exact
 three-field shape, contract order, non-empty mechanism, and reviewed status
 vocabulary. Unknown, misspelled, empty, or extra mapping values must fail closed;

@@ -15,7 +15,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 PROTOCOL_PATH = ROOT / "qualifications" / "memory-runtime-trial-v1" / "protocol.json"
-REVIEWED_PROTOCOL_SHA256 = "952a1dabbbb06036ad04e73fceb6a3d61b1baa2e588dcef860860bcb83b0083b"
+REVIEWED_PROTOCOL_SHA256 = "97dbb85b0ad651592b17f1090411376e1e5f368aed3f594a7ac8d31dacb125cb"
 
 
 class RecordError(ValueError):
@@ -83,6 +83,7 @@ def nonempty_text(value: Any) -> bool:
 
 UTC_TIMESTAMP = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
+COMMIT_SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
 def parse_utc_timestamp(value: Any) -> datetime | None:
@@ -122,7 +123,7 @@ def validate_record(record: dict[str, Any], root: Path = ROOT) -> str:
 
     require_exact_keys(record, "record", {
         "schema_version", "protocol_id", "run_id", "observed_at_utc", "backend_profile",
-        "backend_qualification_id", "source", "authorization", "environment",
+        "backend_qualification_id", "source", "authorization", "adapter", "environment",
         "safeguards", "side_effects", "behaviors", "cleanup", "decision",
         "decision_rationale", "claims", "limitations",
     })
@@ -176,6 +177,42 @@ def validate_record(record: dict[str, Any], root: Path = ROOT) -> str:
         raise RecordError("authorized execution requires an authorization reference")
     if not authorized and authorization_reference is not None:
         raise RecordError("unauthorized execution cannot name an authorization reference")
+
+    adapter = require_object(record, "adapter")
+    require_exact_keys(adapter, "adapter", {
+        "used", "adapter_id", "source_commit", "artifact_sha256", "identity_evidence",
+    })
+    adapter_used = adapter.get("used")
+    if not isinstance(adapter_used, bool):
+        raise RecordError("adapter.used must be boolean")
+    adapter_identity_keys = (
+        "adapter_id", "source_commit", "artifact_sha256", "identity_evidence",
+    )
+    reviewed_adapters = require_object(protocol, "reviewed_adapters")
+    if adapter_used:
+        adapter_id = adapter.get("adapter_id")
+        if not nonempty_text(adapter_id) or adapter_id not in reviewed_adapters:
+            raise RecordError("adapter_id is not a reviewed pinned adapter")
+        reviewed_adapter = reviewed_adapters[adapter_id]
+        if not isinstance(reviewed_adapter, dict):
+            raise RecordError("reviewed adapter identity must be an object")
+        require_exact_keys(reviewed_adapter, f"reviewed adapter {adapter_id!r}", {
+            "source_commit", "artifact_sha256",
+        })
+        source_commit = adapter.get("source_commit")
+        if not isinstance(source_commit, str) or COMMIT_SHA.fullmatch(source_commit) is None:
+            raise RecordError("adapter.source_commit must be a lowercase 40-character commit SHA")
+        artifact_sha256 = adapter.get("artifact_sha256")
+        if not isinstance(artifact_sha256, str) or SHA256.fullmatch(artifact_sha256) is None:
+            raise RecordError("adapter.artifact_sha256 must be a lowercase 64-character SHA-256")
+        if source_commit != reviewed_adapter.get("source_commit"):
+            raise RecordError("adapter source commit does not match the reviewed pin")
+        if artifact_sha256 != reviewed_adapter.get("artifact_sha256"):
+            raise RecordError("adapter artifact digest does not match the reviewed pin")
+        if not nonempty_text(adapter.get("identity_evidence")):
+            raise RecordError("adapter use requires a non-secret identity-evidence reference")
+    elif any(adapter.get(key) is not None for key in adapter_identity_keys):
+        raise RecordError("an unused adapter cannot claim adapter identity or evidence")
 
     environment = require_object(record, "environment")
     require_exact_keys(environment, "environment", {

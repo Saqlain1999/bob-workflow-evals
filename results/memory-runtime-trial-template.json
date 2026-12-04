@@ -1,5 +1,5 @@
 {
-  "schema_version": 11,
+  "schema_version": 12,
   "protocol_id": "bob-project-memory-runtime-trial-v1",
   "run_id": null,
   "observed_at_utc": null,
@@ -15,6 +15,13 @@
   "authorization": {
     "third_party_execution_authorized": false,
     "authorization_reference": null
+  },
+  "adapter": {
+    "used": false,
+    "adapter_id": null,
+    "source_commit": null,
+    "artifact_sha256": null,
+    "identity_evidence": null
   },
   "environment": {
     "host_id": null,
