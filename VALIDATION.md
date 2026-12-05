@@ -1,5 +1,34 @@
 # Local software validation
 
+## Engram adapter policy core — updated 5 December 2026 (UTC)
+
+The source-reviewed Engram profile named four qualification gaps but previously
+had no inspectable adapter implementation. The new policy core is transport-free
+standard-library code: it emits only exact normalized Engram calls through an
+injected callable and performs no process, network, MCP, or Bob operation.
+
+Offline regression coverage exercises exact save/update/get call shapes,
+explicit sanitized-only global promotion, source-hash freshness, stale local and
+out-of-band backend conflict refusal, honest outage fallback, exclusive locking,
+strict state parsing, and durable pending-write recovery. Documentation defines
+activation and non-activation cases, prerequisites, input/output contracts,
+handoffs, stop/recovery conditions, and safe installation/update/removal.
+
+Observed on Linux with Python 3.12.14:
+
+| Check | Observed result |
+| --- | --- |
+| Adapter-policy focused suite | 10/10 passed |
+| ResourceWarning-fatal combined suite | 102/102 passed |
+| Git-less exact-content archive | 102/102 passed |
+| Python 3.10 grammar | 22 files parsed |
+| JSON syntax | 7 files parsed |
+| Local Markdown links | 36 links across 29 files; no missing targets |
+
+This evidence does not qualify the normalized transport, Engram v3.7.2, MCP,
+or IBM Bob. The profile and schema-12 reviewed-adapter registry remain unchanged;
+registration requires a source-pinned transport and exact runtime evidence.
+
 ## Backend-neutral memory runtime evidence protocol — updated 4 December 2026 (UTC)
 
 The protocol binds a later authorized project-memory trial to its exact
@@ -16,12 +45,12 @@ Observed on Linux with Python 3.12.14:
 
 | Check | Observed result |
 | --- | --- |
-| ResourceWarning-fatal combined suite | 91/91 passed |
-| Runtime-protocol focused suite | 26/26 passed |
-| Git-less exact-content archive | 91/91 passed |
-| Python 3.10 grammar | 20 files parsed |
+| ResourceWarning-fatal combined suite | 102/102 passed |
+| Runtime-protocol focused suite | 27/27 passed |
+| Git-less exact-content archive | 102/102 passed |
+| Python 3.10 grammar | 22 files parsed |
 | JSON syntax | 7 files parsed |
-| Local Markdown links | 33 links across 28 files; no missing targets |
+| Local Markdown links | 36 links across 29 files; no missing targets |
 | Template validation | Exact Engram v3.7.2 template and Basic Memory v1.0.0 rebinding valid as `not_run`; record bytes unchanged |
 | Supersession control | Engram Alpha v0.11.0 profile rejected before profile loading; no missing legacy file can become trial evidence |
 | JSON ambiguity control | Conflicting top-level and nested duplicate object names rejected with source bytes unchanged |
