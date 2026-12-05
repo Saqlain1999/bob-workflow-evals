@@ -175,6 +175,11 @@ mechanism or gap, and provides a non-mutating disabled project-config preview.
 It does not install or execute Engram and leaves runtime adoption blocked
 pending the named cases.
 
+The adjacent [offline adapter policy slice](qualifications/engram-v3.7.2/ADAPTER.md)
+implements the four source-known policy gaps behind an injected normalized
+transport. It is testable standard-library code, not an Engram/MCP bridge, and
+does not clear the runtime qualification gate.
+
 The [Basic Memory v1.0.0 gate](qualifications/basic-memory-v1.0.0/README.md)
 applies the same contract to an exact AGPL-3.0-or-later release and published
 wheel digest. Its preview isolates configuration under the disposable project,

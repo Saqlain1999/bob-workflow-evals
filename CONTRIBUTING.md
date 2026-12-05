@@ -107,6 +107,12 @@ The validator also pins the complete protocol bytes in reviewed code. Any
 qualification-policy change therefore requires an explicit protocol schema and
 validator pin update; do not make a data-only edit to loosen an evidence gate.
 
+An adapter-policy contribution must keep backend transport separate from policy,
+stage a durable pending marker before a mutation, refuse stale local or observed
+backend state, and never retry an uncertain write automatically. Offline fake
+transport tests are policy evidence only; registering an adapter additionally
+requires exact source/artifact pins and same-contract backend execution.
+
 Explain the problem, the proposed change, and the observed checks. Avoid
 unnecessary package dependencies, model SDKs, credentials, and network calls.
 
