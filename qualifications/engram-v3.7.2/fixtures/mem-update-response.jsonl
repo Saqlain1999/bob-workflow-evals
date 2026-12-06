@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":2,"result":{"content":[{"type":"text","text":"{\"project\":\"project-alpha\",\"project_path\":\"/fixture/project-alpha\",\"project_source\":\"explicit_override\",\"result\":\"Memory updated: #41 \\\"retry\\\" (decision, scope=project)\",\"truncation\":{}}"}]}}

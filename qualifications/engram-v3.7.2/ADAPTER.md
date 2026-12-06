@@ -1,11 +1,15 @@
 # Engram project-memory adapter policy slice
 
-Status: **offline policy implementation; transport and runtime unqualified**.
+Status: **offline policy and response-normalizer implementation; process exchange
+and runtime unqualified**.
 
 This bounded slice implements the policy core needed to close four source-known
 Engram v3.7.2 gaps without starting Engram or claiming MCP/Bob compatibility.
-[`engram_adapter_policy.py`](../../scripts/engram_adapter_policy.py) accepts an
-injected, reviewed transport and owns only project-local policy state.
+[`engram_adapter_policy.py`](../../scripts/engram_adapter_policy.py) owns only
+project-local policy state. The adjacent
+[`engram_mcp_transport.py`](../../scripts/engram_mcp_transport.py) constructs and
+normalizes one source-reviewed newline-delimited `tools/call` frame through an
+injected byte exchange; it does not launch Engram or open a pipe or socket.
 
 ## Reviewed basis and decision
 
@@ -15,6 +19,11 @@ injected, reviewed transport and owns only project-local policy state.
 - reviewed source paths: `internal/mcp/mcp.go`,
   `internal/mcp/testdata/tool-contract-v1.json`,
   `docs/contracts/agent-contract-v1.json`, and `LICENSE`;
+- exact Engram `go.mod` selects `github.com/mark3labs/mcp-go v0.44.0`.
+  The reviewed SDK tag resolves to commit
+  `0510f0cd95df11a8f96c49849d96bcf69a3b3464`, tagged 15 February
+  2026 (UTC), MIT. Review covered `server/stdio.go`, `mcp/tools.go`,
+  `mcp/types.go`, and `LICENSE`;
 - native alternative: direct v3.7.2 `mem_save`, `mem_update`,
   `mem_get_observation`, and global scope without adapter policy. It does not
   provide an accepted expected-revision write precondition, sanitized-promotion
@@ -55,17 +64,27 @@ lowercase SHA-256. `put` requires an expected revision, non-empty value, source
 digest, and explicit project/key. `promote` additionally requires explicit
 confirmation and receives only the caller-authored sanitized summary.
 
-The injected transport accepts `(tool_name, arguments)` and returns a mapping:
+The policy transport accepts `(tool_name, arguments)` and returns a mapping:
 
 - `mem_save` and `mem_update`: `{"observation_id": <positive integer>}`;
 - `mem_get_observation`: `{"content": <exact adapter envelope string>}`.
 
-This normalized boundary is intentionally smaller than MCP. No transport is
-included, no child process is launched, no JSON-RPC framing is claimed, and no
-Engram result parser has been accepted. A later transport must be source-pinned,
-must preserve unknown/uncertain mutation outcomes, and must prove its mapping
-against the exact v3.7.2 MCP responses before this policy can be registered as a
-reviewed runtime adapter.
+The offline normalizer now implements the smaller boundary for exactly these
+three call shapes. It emits strict JSON-RPC 2.0 `tools/call` bytes with one LF
+terminator, serializes request IDs, accepts one bounded UTF-8 response line,
+rejects duplicate or unknown fields, binds the response ID to its request, and
+requires one text content block. It then validates the exact v3.7.2 JSON text
+envelopes. Save requires a positive ID and rejects pending conflict judgment or
+incomplete candidate detection; update binds the returned message and project to
+the requested observation; get accepts only the canonical one-line adapter
+envelope embedded between the reviewed header and `Session:` boundary.
+
+The three [source-derived fixtures](fixtures/) are synthesized from the exact
+handler and MCP SDK source, not captured runtime output. The exchange callable
+remains injected: no child process, initialization handshake, stderr handling,
+cancellation, timeout, or shutdown path is implemented or claimed. A future
+process exchange must retain uncertain mutation outcomes and prove the same
+mapping against exact v3.7.2 execution before registration.
 
 ## Handoffs and stop/recovery conditions
 
@@ -88,11 +107,11 @@ backend acknowledgement shapes are qualified.
 
 ## Installation, update, and removal
 
-There is no installer. The module uses Python 3.10+ standard library only and is
-not wired into `.bob/mcp.json`. For a future disposable trial, copy the exact
-reviewed module into the project, pin its source commit and file SHA-256, and
-place its state directory under the disposable project. Updating requires a new
-reviewed source/digest pin and full contract replay.
+There is no installer. Both modules use Python 3.10+ standard library only and
+are not wired into `.bob/mcp.json`. For a future disposable trial, copy the exact
+reviewed modules into the project, pin their source commit and file SHA-256, and
+place policy state under the disposable project. Updating requires new reviewed
+source/digest pins and full contract replay.
 
 Removal requires first reconciling any `pending` operation and removing the
 corresponding backend observations using the separately reviewed deletion
@@ -101,14 +120,18 @@ local state alone does not delete Engram observations, indexes, or backups.
 
 ## Evidence and remaining gates
 
-Offline tests use a fake normalized transport and exercise exact call shapes,
-sanitized-only promotion, freshness, lost-update and out-of-band conflict
-refusal, outage fallback, lock contention, strict state loading, and uncertain
-write recovery. They do not run Engram, MCP, IBM Bob, or a third-party script.
+Offline policy tests use a fake normalized transport. Normalizer tests use the
+three synthesized fixtures and injected byte exchanges. Together they exercise
+exact call and frame shapes, policy-to-normalizer handoff, sanitized-only
+promotion, freshness, lost-update and out-of-band conflict refusal, outage
+fallback, lock contention, strict state loading, JSON ambiguity, identity and
+content boundaries, MCP/tool errors, and uncertain write recovery. They do not
+run Engram, an MCP process, IBM Bob, or a third-party script.
 
 The slice therefore advances the decision from an unspecified adapter idea to
 an inspectable policy implementation, but it does **not** clear the profile's
-`adapter_required` or blocked statuses. Registration remains gated on an exact
-transport implementation, source/artifact pins, observed downloaded bytes,
-disposable Engram v3.7.2 execution, interruption/recovery observation, and the
-schema-12 runtime record. Production readiness remains out of scope.
+`adapter_required` or blocked statuses. Registration remains gated on a reviewed
+process exchange and initialization/shutdown contract, source/artifact pins,
+observed downloaded bytes, disposable Engram v3.7.2 execution,
+interruption/recovery observation, and the schema-12 runtime record. Production
+readiness remains out of scope.

@@ -52,11 +52,12 @@ The full contract is not established:
 - no Bob discovery, activation, tool approval, initialization-instruction
   review, or workflow-following has run.
 
-The bounded [adapter policy slice](ADAPTER.md) now implements and tests the
-project-local policy for sanitized-only promotion, source freshness, local
-revision/content-digest conflict refusal, honest outage fallback, and uncertain
-write recovery. It has no Engram transport and is not registered by the runtime
-protocol, so the profile's adapter and conflict gates remain unchanged.
+The bounded [adapter slice](ADAPTER.md) now implements and tests the project-local
+policy plus a source-pinned newline-framing and response normalizer for the three
+required calls. The normalizer uses synthesized public-source fixtures and an
+injected byte exchange; it does not launch Engram, initialize MCP, or implement
+process lifecycle. It is not registered by the runtime protocol, so the
+profile's adapter and conflict gates remain unchanged.
 
 ## Safe preview
 
