@@ -113,6 +113,15 @@ backend state, and never retry an uncertain write automatically. Offline fake
 transport tests are policy evidence only; registering an adapter additionally
 requires exact source/artifact pins and same-contract backend execution.
 
+A transport-normalizer contribution must pin both the backend and protocol SDK
+source, use strict duplicate-rejecting JSON, bind request and response identity,
+accept only reviewed tool and argument shapes, and preserve tool, framing,
+parsing, timeout, cancellation, and exchange failures as non-success outcomes.
+Synthesized source-derived fixtures must be labeled as such; they are not
+captured runtime evidence. Do not add a process launcher or adapter registry
+entry until initialization, lifecycle, shutdown, and same-contract execution
+have separate review evidence.
+
 Explain the problem, the proposed change, and the observed checks. Avoid
 unnecessary package dependencies, model SDKs, credentials, and network calls.
 

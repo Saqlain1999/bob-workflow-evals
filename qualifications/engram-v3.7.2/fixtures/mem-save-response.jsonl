@@ -1,0 +1,1 @@
+{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"{\"id\":41,\"judgment_required\":false,\"project\":\"project-alpha\",\"project_path\":\"/fixture/project-alpha\",\"project_source\":\"explicit_override\",\"result\":\"Memory saved: \\\"retry\\\" (decision)\",\"state\":\"active\",\"sync_id\":\"fixture-sync-41\",\"truncation\":{}}"}]}}

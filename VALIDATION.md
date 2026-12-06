@@ -1,5 +1,53 @@
 # Local software validation
 
+## Engram MCP response normalizer — updated 6 December 2026 (UTC)
+
+Exact Engram v3.7.2 source returns one JSON text envelope in an MCP text content
+block. `mem_save` exposes the observation `id`; `mem_update` identifies the
+updated observation only in its result text; `mem_get_observation` embeds the
+stored content between its formatted observation header and `Session:` line.
+Treating those outputs as the policy's smaller normalized mapping without an
+inspectable parser left the transport boundary unimplemented.
+
+The new standard-library normalizer pins Engram source commit
+`c6ba9e3c0e98ffa0d5591481d8670a575e7b70b0` and its selected MCP SDK,
+`mark3labs/mcp-go` v0.44.0 commit
+`0510f0cd95df11a8f96c49849d96bcf69a3b3464`. Reviewed exact source blobs are:
+
+- Engram `internal/mcp/mcp.go`: `6f2605cc6986803b4838436d62999fd7e6c0f1ab`;
+- Engram `go.mod`: `56c4c25ad2a387527e9e673792f6ff436150e452`;
+- MCP SDK `server/stdio.go`: `f5c8ddfd2272a25bc0cec939f24874794a950bee`;
+- MCP SDK `mcp/tools.go`: `7675bd81a1c21c848a788a9e4ba4093cbd32c078`;
+- MCP SDK `mcp/types.go`: `d128981cf1c5a7fe96aa9958704281c83f2686ef`.
+
+The implementation emits one LF-terminated JSON-RPC `tools/call` frame through
+an injected byte exchange and strictly normalizes only `mem_save`, `mem_update`,
+and `mem_get_observation`. It rejects duplicate/unknown fields, multiple or
+oversized lines, invalid UTF-8, non-finite JSON, mismatched request/response and
+observation identities, JSON-RPC/tool failures, unreviewed argument shapes,
+incomplete conflict detection, pending judgments, noncanonical adapter content,
+and unknown adapter ownership. Exchange exceptions remain uncertain outcomes and
+are never retried by the normalizer. The three fixtures are synthesized from
+the reviewed public source; they are not captured runtime output.
+
+Observed on Linux with Python 3.12.14:
+
+| Check | Observed result |
+| --- | --- |
+| MCP-normalizer focused suite | 14/14 passed |
+| Adapter-policy focused suite | 10/10 passed |
+| Runtime-protocol focused suite | 27/27 passed |
+| ResourceWarning-fatal combined suite | 116/116 passed |
+| Python 3.10 grammar | 24 files parsed |
+| JSON/JSONL syntax | 7 JSON files and 3 JSONL fixtures parsed |
+| Local Markdown links | 38 links across 29 files; no missing targets |
+
+This is source-derived offline parser and handoff evidence. No Engram or Bob
+process ran, no MCP initialization occurred, and no process exchange, timeout,
+cancellation, stderr, shutdown, downloaded-byte, or runtime behavior was
+observed. The schema-12 registry remains empty and the profile gates remain
+unchanged.
+
 ## Engram adapter policy core — updated 5 December 2026 (UTC)
 
 The source-reviewed Engram profile named four qualification gaps but previously
@@ -19,11 +67,11 @@ Observed on Linux with Python 3.12.14:
 | Check | Observed result |
 | --- | --- |
 | Adapter-policy focused suite | 10/10 passed |
-| ResourceWarning-fatal combined suite | 102/102 passed |
-| Git-less exact-content archive | 102/102 passed |
-| Python 3.10 grammar | 22 files parsed |
-| JSON syntax | 7 files parsed |
-| Local Markdown links | 36 links across 29 files; no missing targets |
+| ResourceWarning-fatal combined suite | 116/116 passed |
+| Git-less exact-content archive | 116/116 passed |
+| Python 3.10 grammar | 24 files parsed |
+| JSON/JSONL syntax | 7 JSON files and 3 JSONL fixtures parsed |
+| Local Markdown links | 38 links across 29 files; no missing targets |
 
 This evidence does not qualify the normalized transport, Engram v3.7.2, MCP,
 or IBM Bob. The profile and schema-12 reviewed-adapter registry remain unchanged;
@@ -45,12 +93,12 @@ Observed on Linux with Python 3.12.14:
 
 | Check | Observed result |
 | --- | --- |
-| ResourceWarning-fatal combined suite | 102/102 passed |
+| ResourceWarning-fatal combined suite | 116/116 passed |
 | Runtime-protocol focused suite | 27/27 passed |
-| Git-less exact-content archive | 102/102 passed |
-| Python 3.10 grammar | 22 files parsed |
-| JSON syntax | 7 files parsed |
-| Local Markdown links | 36 links across 29 files; no missing targets |
+| Git-less exact-content archive | 116/116 passed |
+| Python 3.10 grammar | 24 files parsed |
+| JSON/JSONL syntax | 7 JSON files and 3 JSONL fixtures parsed |
+| Local Markdown links | 38 links across 29 files; no missing targets |
 | Template validation | Exact Engram v3.7.2 template and Basic Memory v1.0.0 rebinding valid as `not_run`; record bytes unchanged |
 | Supersession control | Engram Alpha v0.11.0 profile rejected before profile loading; no missing legacy file can become trial evidence |
 | JSON ambiguity control | Conflicting top-level and nested duplicate object names rejected with source bytes unchanged |
