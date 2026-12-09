@@ -45,6 +45,10 @@ This is PR-only constructed-process evidence. No Engram binary was downloaded
 or executed, no artifact digest was observed, no Bob client or real MCP server
 was initialized, and no adapter was added to the schema-12 reviewed registry.
 The backend profile gates and production-readiness prohibition remain unchanged.
+An initial hosted head exposed that Python text stdout translated fixture lines
+to CRLF on Windows while reviewed mcp-go writes LF bytes directly. The fixture
+now uses byte-level stdout; the rejected run is historical and only a fresh
+exact-head six-job pass can support readiness.
 
 ## Engram MCP response normalizer — updated 6 December 2026 (UTC)
 

@@ -7,8 +7,9 @@ import time
 
 
 def emit(value):
-    sys.stdout.write(json.dumps(value, separators=(",", ":")) + "\n")
-    sys.stdout.flush()
+    # mcp-go writes JSON bytes plus LF directly to os.Stdout. Avoid Python's
+    # Windows text-mode CRLF translation so this fixture models that boundary.
+    os.write(1, json.dumps(value, separators=(",", ":")).encode() + b"\n")
 
 
 mode = sys.argv[1]
