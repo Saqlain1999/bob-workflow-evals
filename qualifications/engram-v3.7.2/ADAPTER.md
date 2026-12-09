@@ -1,7 +1,7 @@
 # Engram project-memory adapter policy slice
 
-Status: **offline policy and response-normalizer implementation; process exchange
-and runtime unqualified**.
+Status: **offline policy, response normalizer, and constructed-fake process
+exchange; Engram runtime unqualified**.
 
 This bounded slice implements the policy core needed to close four source-known
 Engram v3.7.2 gaps without starting Engram or claiming MCP/Bob compatibility.
@@ -9,7 +9,10 @@ Engram v3.7.2 gaps without starting Engram or claiming MCP/Bob compatibility.
 project-local policy state. The adjacent
 [`engram_mcp_transport.py`](../../scripts/engram_mcp_transport.py) constructs and
 normalizes one source-reviewed newline-delimited `tools/call` frame through an
-injected byte exchange; it does not launch Engram or open a pipe or socket.
+injected byte exchange. The adjacent
+[`engram_mcp_process.py`](../../scripts/engram_mcp_process.py) supplies a bounded
+stdio lifecycle, but its executable tests launch only a repository-authored fake
+server, never Engram.
 
 ## Reviewed basis and decision
 
@@ -23,7 +26,8 @@ injected byte exchange; it does not launch Engram or open a pipe or socket.
   The reviewed SDK tag resolves to commit
   `0510f0cd95df11a8f96c49849d96bcf69a3b3464`, tagged 15 February
   2026 (UTC), MIT. Review covered `server/stdio.go`, `mcp/tools.go`,
-  `mcp/types.go`, and `LICENSE`;
+  `mcp/types.go`, and `LICENSE`. The process slice additionally reviews the
+  initialize handler and stdio EOF/cancellation paths in those same exact files;
 - native alternative: direct v3.7.2 `mem_save`, `mem_update`,
   `mem_get_observation`, and global scope without adapter policy. It does not
   provide an accepted expected-revision write precondition, sanitized-promotion
@@ -81,10 +85,17 @@ envelope embedded between the reviewed header and `Session:` boundary.
 
 The three [source-derived fixtures](fixtures/) are synthesized from the exact
 handler and MCP SDK source, not captured runtime output. The exchange callable
-remains injected: no child process, initialization handshake, stderr handling,
-cancellation, timeout, or shutdown path is implemented or claimed. A future
-process exchange must retain uncertain mutation outcomes and prove the same
-mapping against exact v3.7.2 execution before registration.
+can now be backed by the bounded process exchange. It starts only an absolute
+executable in an absolute working directory with explicit arguments, an exact
+expected server version, and a replacement environment (never a shell),
+negotiates MCP `2025-03-26`, requires
+Engram's reviewed identity and tool capability, emits `notifications/initialized`,
+serializes tool calls, drains stderr to a bounded diagnostic count, and stops on
+EOF/error/timeout. A post-write timeout sends `notifications/cancelled`, poisons
+the session, closes stdin, then terminates or kills after bounded waits; the
+mutation remains uncertain and must not be retried. Closing stdin is the
+reviewed mcp-go v0.44.0 shutdown path because its stdio server treats EOF as
+normal termination; this slice does not invent a shutdown RPC.
 
 ## Handoffs and stop/recovery conditions
 
@@ -121,17 +132,19 @@ local state alone does not delete Engram observations, indexes, or backups.
 ## Evidence and remaining gates
 
 Offline policy tests use a fake normalized transport. Normalizer tests use the
-three synthesized fixtures and injected byte exchanges. Together they exercise
+three synthesized fixtures and injected byte exchanges. Process tests start
+only [`fake_engram_mcp_server.py`](../../tests/fixtures/fake_engram_mcp_server.py),
+a repository-authored construction that is not Engram output. Together they exercise
 exact call and frame shapes, policy-to-normalizer handoff, sanitized-only
 promotion, freshness, lost-update and out-of-band conflict refusal, outage
 fallback, lock contention, strict state loading, JSON ambiguity, identity and
-content boundaries, MCP/tool errors, and uncertain write recovery. They do not
-run Engram, an MCP process, IBM Bob, or a third-party script.
+content boundaries, MCP/tool errors, initialization identity, stderr draining,
+timeout cancellation, uncertain write recovery, EOF shutdown, and forced
+teardown. They do not run Engram, IBM Bob, or a third-party script.
 
 The slice therefore advances the decision from an unspecified adapter idea to
 an inspectable policy implementation, but it does **not** clear the profile's
-`adapter_required` or blocked statuses. Registration remains gated on a reviewed
-process exchange and initialization/shutdown contract, source/artifact pins,
-observed downloaded bytes, disposable Engram v3.7.2 execution,
+`adapter_required` or blocked statuses. Registration remains gated on source/artifact pins,
+observed downloaded bytes, disposable Engram v3.7.2 same-contract execution,
 interruption/recovery observation, and the schema-12 runtime record. Production
 readiness remains out of scope.
