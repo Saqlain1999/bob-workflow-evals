@@ -1,5 +1,51 @@
 # Local software validation
 
+## Engram MCP process exchange — updated 9 December 2026 (UTC)
+
+The response normalizer previously accepted an injected byte exchange but left
+process initialization, stderr drainage, time bounds, cancellation, and
+shutdown unspecified. That gap made a later same-contract Engram trial
+unreproducible and could turn a post-write timeout into an unsafe retry.
+
+The new Python-standard-library process exchange is based on exact Engram
+v3.7.2 commit `c6ba9e3c0e98ffa0d5591481d8670a575e7b70b0` and its selected
+`mark3labs/mcp-go` v0.44.0 commit
+`0510f0cd95df11a8f96c49849d96bcf69a3b3464`. The lifecycle review covers MCP
+SDK blobs `server/stdio.go`
+`f5c8ddfd2272a25bc0cec939f24874794a950bee`, `server/server.go`
+`f299f4b4f107ddc385cd9c6d895f750ff0c05e6d`, and `mcp/types.go`
+`d128981cf1c5a7fe96aa9958704281c83f2686ef`.
+
+The implementation requires an absolute executable and working directory,
+explicit arguments, replacement environment, exact expected server version,
+positive timeouts, no shell, MCP `2025-03-26`, and the reviewed Engram server
+identity/tool capability. It emits the initialize/initialized sequence, drains
+stderr without mixing it into protocol output, serializes requests, and accepts
+only one bounded LF-terminated response. After a written tool request times out,
+it sends `notifications/cancelled`, marks the session unusable, closes stdin,
+and performs bounded terminate/kill fallback. The outcome remains uncertain and
+is never retried. Normal close uses EOF because the reviewed SDK treats stdin
+EOF as normal shutdown; no unsupported shutdown RPC was invented.
+
+Observed on Linux with Python 3.12.14 using only the repository-authored fake
+server (not Engram):
+
+| Check | Observed result |
+| --- | --- |
+| Process-exchange focused suite | 9/9 passed |
+| Response-normalizer focused suite | 14/14 passed |
+| Adapter-policy focused suite | 10/10 passed |
+| Runtime-protocol focused suite | 27/27 passed |
+| ResourceWarning-fatal combined suite | 125/125 passed |
+| Python 3.10 grammar | 27 files parsed |
+| JSON/JSONL syntax | 7 JSON files and 3 JSONL fixtures parsed |
+| Local Markdown links | 40 links across 29 files; no missing targets |
+
+This is PR-only constructed-process evidence. No Engram binary was downloaded
+or executed, no artifact digest was observed, no Bob client or real MCP server
+was initialized, and no adapter was added to the schema-12 reviewed registry.
+The backend profile gates and production-readiness prohibition remain unchanged.
+
 ## Engram MCP response normalizer — updated 6 December 2026 (UTC)
 
 Exact Engram v3.7.2 source returns one JSON text envelope in an MCP text content
