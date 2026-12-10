@@ -17,7 +17,9 @@ members directly instead of path extraction; stages only `engram` at mode
 `0700`; and writes a new mode-`0600` JSON evidence file that explicitly records
 `execution_performed: false`. It refuses relative paths, links, devices,
 unexpected/reordered members, changed metadata/content, and any existing staged
-or evidence path. A created path is removed if later evidence creation fails.
+or evidence path. Non-POSIX staging is rejected because Windows cannot
+establish the promised private executable mode. A created path is removed if
+later evidence creation fails.
 
 Embedded module metadata in the exact staged binary identifies
 `github.com/buger/jsonparser v1.1.1`, which is affected by high-severity
