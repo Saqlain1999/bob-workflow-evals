@@ -187,6 +187,8 @@ def verify_and_stage(
     archive = Path(archive)
     destination_directory = Path(destination_directory)
     evidence_path = Path(evidence_path)
+    if os.name != "posix":
+        raise ArtifactGateError("Linux/amd64 staging requires POSIX permission semantics")
     if not archive.is_absolute() or not destination_directory.is_absolute() or not evidence_path.is_absolute():
         raise ArtifactGateError("archive, destination and evidence paths must be absolute")
     if UTC_SECONDS.fullmatch(observed_at_utc) is None:
