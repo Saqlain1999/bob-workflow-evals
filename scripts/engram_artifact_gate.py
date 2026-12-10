@@ -22,6 +22,11 @@ from typing import BinaryIO, Sequence
 SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 UTC_SECONDS = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z\Z")
 COPY_CHUNK = 1024 * 1024
+SECURITY_ADVISORY = "GHSA-6g7g-w4f8-9c9x"
+SECURITY_DEPENDENCY = "github.com/buger/jsonparser"
+SECURITY_AFFECTED_VERSION = "v1.1.1"
+SECURITY_FIXED_VERSION = "v1.1.2"
+ENGRAM_UPSTREAM_FIX_COMMIT = "9e819ebea8c2d284e862d0938063789159b8c9c6"
 
 
 class ArtifactGateError(RuntimeError):
@@ -257,6 +262,15 @@ def verify_and_stage(
                 "observed_sha256": staged_digest,
             },
             "execution_performed": False,
+            "execution_allowed": False,
+            "execution_blocker": {
+                "advisory": SECURITY_ADVISORY,
+                "dependency": SECURITY_DEPENDENCY,
+                "observed_version": SECURITY_AFFECTED_VERSION,
+                "fixed_version": SECURITY_FIXED_VERSION,
+                "engram_upstream_fix_commit": ENGRAM_UPSTREAM_FIX_COMMIT,
+                "fixed_stable_release": None,
+            },
         }
         payload = (json.dumps(evidence, indent=2, sort_keys=True) + "\n").encode("utf-8")
         descriptor = os.open(evidence_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
