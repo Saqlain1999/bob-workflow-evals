@@ -71,6 +71,18 @@ class EngramArtifactGateTests(unittest.TestCase):
             destination.mkdir()
             evidence_path = root / "evidence.json"
             write_archive(archive)
+            if os.name != "posix":
+                with self.assertRaisesRegex(GATE.ArtifactGateError, "POSIX"):
+                    GATE.verify_and_stage(
+                        archive,
+                        destination,
+                        evidence_path,
+                        "2026-12-10T08:00:00Z",
+                        profile=profile(archive),
+                    )
+                self.assertEqual(list(destination.iterdir()), [])
+                self.assertFalse(evidence_path.exists())
+                return
             result = GATE.verify_and_stage(
                 archive,
                 destination,
