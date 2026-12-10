@@ -1,7 +1,7 @@
 # Engram project-memory adapter policy slice
 
-Status: **offline policy, response normalizer, and constructed-fake process
-exchange; Engram runtime unqualified**.
+Status: **offline policy, response normalizer, constructed-fake process
+exchange, and non-executing artifact staging; Engram runtime unqualified**.
 
 This bounded slice implements the policy core needed to close four source-known
 Engram v3.7.2 gaps without starting Engram or claiming MCP/Bob compatibility.
@@ -12,7 +12,9 @@ normalizes one source-reviewed newline-delimited `tools/call` frame through an
 injected byte exchange. The adjacent
 [`engram_mcp_process.py`](../../scripts/engram_mcp_process.py) supplies a bounded
 stdio lifecycle, but its executable tests launch only a repository-authored fake
-server, never Engram.
+server, never Engram. The adjacent
+[`engram_artifact_gate.py`](../../scripts/engram_artifact_gate.py) verifies and
+stages exact local release bytes without starting the staged executable.
 
 ## Reviewed basis and decision
 
@@ -118,11 +120,28 @@ backend acknowledgement shapes are qualified.
 
 ## Installation, update, and removal
 
-There is no installer. Both modules use Python 3.10+ standard library only and
-are not wired into `.bob/mcp.json`. For a future disposable trial, copy the exact
-reviewed modules into the project, pin their source commit and file SHA-256, and
-place policy state under the disposable project. Updating requires new reviewed
-source/digest pins and full contract replay.
+There is no downloader or automatic installer. The modules use Python 3.10+
+standard library only and are not wired into `.bob/mcp.json`. The artifact gate
+accepts only an absolute regular file named
+`engram_3.7.2_linux_amd64.tar.gz`, exact size 8,365,851 and published SHA-256
+`8db9d5db1c1574b8b830aac4ffbe86c024014aed6b9a3f0406ac3361a152cdf0`.
+The independently observed archive inventory is exactly:
+
+| Member | Size | Mode | Observed SHA-256 |
+|---|---:|---:|---|
+| `tools/cloud-sync-projects.ps1` | 4,980 | `0755` | `1faaa01141a6d4d3a3bd10f69f39a2c4b9ad94afa0bd3ef8cb6d80860be3a732` |
+| `tools/cloud-sync-projects.sh` | 3,340 | `0755` | `24f81e118feaa38c288bb5769ae394b17ceace3e21a6fb7bf095b6747c928456` |
+| `engram` | 22,569,122 | `0755` | `6b0142921ff3496e32561835c7645acbf61e8e49467976469f0b5b1153935a0c` |
+
+The gate rejects links, devices, extra/reordered members, metadata or digest
+changes, relative paths, and existing destination/evidence files. It reads the
+member directly rather than using archive path extraction, stages only
+`engram` at mode `0700`, writes private JSON evidence at mode `0600`, and sets
+`execution_performed` to false. It never invokes the staged file. A future
+disposable trial must separately bind the staged executable to the process
+exchange, observe process/network/filesystem effects, and retain the exact
+evidence record. Updating requires new reviewed source, archive/member pins and
+full contract replay.
 
 Removal requires first reconciling any `pending` operation and removing the
 corresponding backend observations using the separately reviewed deletion
@@ -145,6 +164,6 @@ teardown. They do not run Engram, IBM Bob, or a third-party script.
 The slice therefore advances the decision from an unspecified adapter idea to
 an inspectable policy implementation, but it does **not** clear the profile's
 `adapter_required` or blocked statuses. Registration remains gated on source/artifact pins,
-observed downloaded bytes, disposable Engram v3.7.2 same-contract execution,
+disposable Engram v3.7.2 same-contract execution,
 interruption/recovery observation, and the schema-12 runtime record. Production
 readiness remains out of scope.
