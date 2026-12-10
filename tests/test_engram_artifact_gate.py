@@ -83,6 +83,10 @@ class EngramArtifactGateTests(unittest.TestCase):
             self.assertEqual(staged.stat().st_mode & 0o777, 0o700)
             self.assertEqual(evidence_path.stat().st_mode & 0o777, 0o600)
             self.assertFalse(result["execution_performed"])
+            self.assertFalse(result["execution_allowed"])
+            self.assertEqual(result["execution_blocker"]["advisory"], "GHSA-6g7g-w4f8-9c9x")
+            self.assertEqual(result["execution_blocker"]["observed_version"], "v1.1.1")
+            self.assertIsNone(result["execution_blocker"]["fixed_stable_release"])
             self.assertEqual(json.loads(evidence_path.read_text()), result)
 
     def test_archive_and_member_identity_fail_closed(self):
