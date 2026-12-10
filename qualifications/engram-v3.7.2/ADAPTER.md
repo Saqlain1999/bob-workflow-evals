@@ -142,8 +142,10 @@ fixed dependency version. Engram main commit
 exists. The gate therefore records `execution_allowed: false` and the complete
 blocker identity. Staging for inspection remains safe; do not execute v3.7.2.
 
-The gate rejects links, devices, extra/reordered members, metadata or digest
-changes, relative paths, and existing destination/evidence files. It reads the
+The Linux/amd64 gate rejects non-POSIX hosts because Windows cannot establish
+the promised private executable mode. It also rejects links, devices,
+extra/reordered members, metadata or digest changes, relative paths, and
+existing destination/evidence files. It reads the
 member directly rather than using archive path extraction, stages only
 `engram` at mode `0700`, writes private JSON evidence at mode `0600`, and sets
 `execution_performed` and `execution_allowed` to false. It never invokes the
