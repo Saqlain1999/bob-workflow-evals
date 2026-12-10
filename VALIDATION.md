@@ -1,5 +1,50 @@
 # Local software validation
 
+## Engram release-asset staging gate — updated 10 December 2026 (UTC)
+
+The exact published Linux/amd64 release archive was downloaded to a disposable
+directory without executing any member. The 8,365,851 downloaded bytes matched
+the reviewed published SHA-256
+`8db9d5db1c1574b8b830aac4ffbe86c024014aed6b9a3f0406ac3361a152cdf0`.
+Archive inspection found exactly three regular mode-`0755` members. Their
+independently observed sizes and SHA-256 values are pinned in
+[`ADAPTER.md`](qualifications/engram-v3.7.2/ADAPTER.md) and enforced by the new
+standard-library artifact gate.
+
+The gate accepts only an absolute regular file with the reviewed name, size and
+digest; verifies exact member order, type, size, mode and content digest; reads
+members directly instead of path extraction; stages only `engram` at mode
+`0700`; and writes a new mode-`0600` JSON evidence file that explicitly records
+`execution_performed: false`. It refuses relative paths, links, devices,
+unexpected/reordered members, changed metadata/content, and any existing staged
+or evidence path. Non-POSIX staging is rejected because Windows cannot
+establish the promised private executable mode. A created path is removed if
+later evidence creation fails.
+
+Embedded module metadata in the exact staged binary identifies
+`github.com/buger/jsonparser v1.1.1`, which is affected by high-severity
+denial-of-service advisory `GHSA-6g7g-w4f8-9c9x`. The dependency is fixed in
+v1.1.2 and Engram main commit
+`9e819ebea8c2d284e862d0938063789159b8c9c6`, but no newer reviewed stable
+Engram release contains that fix. Evidence therefore records
+`execution_allowed: false`; the staged v3.7.2 file was not run.
+
+Observed on Linux with Python 3.12.14:
+
+| Check | Observed result |
+| --- | --- |
+| Exact published archive | Name, 8,365,851-byte size and published SHA-256 matched |
+| Exact archive inventory | Three regular members matched order, mode, size and independently observed digest |
+| Non-executing staging | `engram` staged at mode `0700`; digest `6b0142921ff3496e32561835c7645acbf61e8e49467976469f0b5b1153935a0c`; no execution |
+| Private evidence | New mode-`0600` JSON record; `execution_performed` and `execution_allowed` false; exact advisory/dependency/fix identity recorded |
+| Focused constructed-archive suite | 4/4 passed |
+| ResourceWarning-fatal combined suite | 129/129 passed |
+
+This is downloaded-byte identity, archive-inventory, security-gate and non-executing staging
+evidence only. It is not Engram execution, MCP initialization, process/network
+observation, adapter registration, Bob compatibility, backend qualification or
+production readiness. The staged disposable copy was not run.
+
 ## Engram MCP process exchange — updated 9 December 2026 (UTC)
 
 The response normalizer previously accepted an injected byte exchange but left
@@ -41,9 +86,9 @@ server (not Engram):
 | JSON/JSONL syntax | 7 JSON files and 3 JSONL fixtures parsed |
 | Local Markdown links | 40 links across 29 files; no missing targets |
 
-This is PR-only constructed-process evidence. No Engram binary was downloaded
-or executed, no artifact digest was observed, no Bob client or real MCP server
-was initialized, and no adapter was added to the schema-12 reviewed registry.
+This is PR-only constructed-process evidence. Those tests downloaded or
+executed no Engram binary, observed no artifact digest, initialized no Bob
+client or real MCP server, and added no adapter to the schema-12 reviewed registry.
 The backend profile gates and production-readiness prohibition remain unchanged.
 An initial hosted head exposed that Python text stdout translated fixture lines
 to CRLF on Windows while reviewed mcp-go writes LF bytes directly. The fixture
@@ -263,6 +308,7 @@ Observed on Linux with Python 3.12.14:
 | Check | Observed result |
 | --- | --- |
 | Pinned source controls | Tag `v3.7.2`, commit `c6ba9e3c0e98ffa0d5591481d8670a575e7b70b0`, MIT licence, 14 November release event, latest-stable security policy and published Linux/amd64 asset SHA-256 matched the reviewed profile |
+| Artifact staging controls | The exact 8,365,851-byte Linux/amd64 archive matched the published SHA-256; its three-member order, type, size, mode and independently observed member digests are pinned; constructed archives verify fail-closed staging without starting Engram or overwriting existing files/evidence |
 | Post-release defect gate | Exact later commit `82900dc5c61e534f4f3282ff19c211bbff3d5cd5` fixes v3.7.2's false `ambiguous_project` classification for unexpected project-resolution failures; the profile rejects unproven ambiguity recovery and requires a fixed stable release before accepting that evidence |
 | Supersession control | Alpha v0.11.0 repository, asset, `mcp --db`, `brief`, detached-core and unsupported-release assumptions were removed rather than carried into the current gate |
 | Contract mapping | All ten `bob-project-memory-v1` behaviors mapped once; none marked qualified; revision conflict remained blocked while hard deletion moved only to runtime-evidence-required |
