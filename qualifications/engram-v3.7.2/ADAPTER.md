@@ -133,12 +133,23 @@ The independently observed archive inventory is exactly:
 | `tools/cloud-sync-projects.sh` | 3,340 | `0755` | `24f81e118feaa38c288bb5769ae394b17ceace3e21a6fb7bf095b6747c928456` |
 | `engram` | 22,569,122 | `0755` | `6b0142921ff3496e32561835c7645acbf61e8e49467976469f0b5b1153935a0c` |
 
+The exact binary's embedded Go module metadata also names
+`github.com/buger/jsonparser v1.1.1`. That version is in the affected range for
+high-severity denial-of-service advisory `GHSA-6g7g-w4f8-9c9x`; v1.1.2 is the
+fixed dependency version. Engram main commit
+`9e819ebea8c2d284e862d0938063789159b8c9c6` updated the dependency on
+9 December 2026, but no reviewed stable Engram release containing that change
+exists. The gate therefore records `execution_allowed: false` and the complete
+blocker identity. Staging for inspection remains safe; do not execute v3.7.2.
+
 The gate rejects links, devices, extra/reordered members, metadata or digest
 changes, relative paths, and existing destination/evidence files. It reads the
 member directly rather than using archive path extraction, stages only
 `engram` at mode `0700`, writes private JSON evidence at mode `0600`, and sets
-`execution_performed` to false. It never invokes the staged file. A future
-disposable trial must separately bind the staged executable to the process
+`execution_performed` and `execution_allowed` to false. It never invokes the
+staged file. A future disposable trial requires a reviewed stable Engram release
+containing the dependency fix, new source/archive/member pins, and must then
+separately bind the staged executable to the process
 exchange, observe process/network/filesystem effects, and retain the exact
 evidence record. Updating requires new reviewed source, archive/member pins and
 full contract replay.
@@ -164,6 +175,6 @@ teardown. They do not run Engram, IBM Bob, or a third-party script.
 The slice therefore advances the decision from an unspecified adapter idea to
 an inspectable policy implementation, but it does **not** clear the profile's
 `adapter_required` or blocked statuses. Registration remains gated on source/artifact pins,
-disposable Engram v3.7.2 same-contract execution,
+an advisory-cleared stable Engram same-contract execution,
 interruption/recovery observation, and the schema-12 runtime record. Production
 readiness remains out of scope.
