@@ -19,6 +19,14 @@ members directly instead of path extraction; stages only `engram` at mode
 unexpected/reordered members, changed metadata/content, and any existing staged
 or evidence path. A created path is removed if later evidence creation fails.
 
+Embedded module metadata in the exact staged binary identifies
+`github.com/buger/jsonparser v1.1.1`, which is affected by high-severity
+denial-of-service advisory `GHSA-6g7g-w4f8-9c9x`. The dependency is fixed in
+v1.1.2 and Engram main commit
+`9e819ebea8c2d284e862d0938063789159b8c9c6`, but no newer reviewed stable
+Engram release contains that fix. Evidence therefore records
+`execution_allowed: false`; the staged v3.7.2 file was not run.
+
 Observed on Linux with Python 3.12.14:
 
 | Check | Observed result |
@@ -26,11 +34,11 @@ Observed on Linux with Python 3.12.14:
 | Exact published archive | Name, 8,365,851-byte size and published SHA-256 matched |
 | Exact archive inventory | Three regular members matched order, mode, size and independently observed digest |
 | Non-executing staging | `engram` staged at mode `0700`; digest `6b0142921ff3496e32561835c7645acbf61e8e49467976469f0b5b1153935a0c`; no execution |
-| Private evidence | New mode-`0600` JSON record; `execution_performed` false |
+| Private evidence | New mode-`0600` JSON record; `execution_performed` and `execution_allowed` false; exact advisory/dependency/fix identity recorded |
 | Focused constructed-archive suite | 4/4 passed |
 | ResourceWarning-fatal combined suite | 129/129 passed |
 
-This is downloaded-byte identity, archive-inventory and non-executing staging
+This is downloaded-byte identity, archive-inventory, security-gate and non-executing staging
 evidence only. It is not Engram execution, MCP initialization, process/network
 observation, adapter registration, Bob compatibility, backend qualification or
 production readiness. The staged disposable copy was not run.
