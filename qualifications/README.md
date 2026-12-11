@@ -15,6 +15,7 @@ a binary, or call a model.
 | --- | --- | --- |
 | [`engram-v3.7.2`](engram-v3.7.2/README.md) | Adapt only after process exchange and runtime qualification | Current stable source-reviewed profile, non-mutating Bob project-config preview, offline adapter policy, and source-derived MCP response normalizer; supersedes the unsupported Alpha v0.11.0 gate; no Engram or Bob execution |
 | [`basic-memory-v1.0.0`](basic-memory-v1.0.0/README.md) | Defer pending project confinement | Exact source shows explicit-relation context traversal can expose another project's metadata; preview remains non-mutating and no Basic Memory or Bob execution occurred |
+| [`basic-memory-v1.1.0`](basic-memory-v1.1.0/README.md) | Defer; local STDIO confinement still absent | Exact release source adds an internal traversal switch but leaves it enabled by default and unwired for local STDIO; breaking tool names and note-skill trust are recorded without downloading or executing the release |
 
 Use the backend-neutral
 [`memory-runtime-trial-v1`](memory-runtime-trial-v1/README.md) protocol for a
