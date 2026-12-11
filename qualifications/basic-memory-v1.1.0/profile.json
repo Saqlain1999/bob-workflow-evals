@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "backend": "Basic Memory",
+  "qualification_id": "basic-memory-v1.1.0-source-re-review",
+  "decision": "defer_pending_local_stdio_project_confinement",
+  "evidence_level": "source_and_published_metadata_reviewed_not_executed",
+  "source": {
+    "repository": "https://github.com/basicmachines-co/basic-memory",
+    "tag": "v1.1.0",
+    "commit": "51036fbadc850dc1686dcb9c22df76885d153201",
+    "commit_date_utc": "2026-12-06T18:00:37Z",
+    "release_date_utc": "2026-12-06",
+    "license": "AGPL-3.0-or-later",
+    "python_requires": ">=3.12",
+    "asset": {
+      "name": "basic_memory-1.1.0-py3-none-any.whl",
+      "published_sha256": "34038922b28502e047d124728f128740fea82a2dc0eb1ea7267dc19c0baaa80f",
+      "provenance": "PyPI trusted publishing binds the wheel to commit 51036fbadc850dc1686dcb9c22df76885d153201 and the release workflow",
+      "downloaded_and_observed": false
+    },
+    "reviewed_paths": [
+      {"path": "CHANGELOG.md", "git_blob_sha1": "516f6e353e6a7d3e57ee7e38d0258fcca4a0b6ac"},
+      {"path": "SECURITY.md", "git_blob_sha1": "1767dc8443bc6894b172c126569eb810ad3182c1"},
+      {"path": "server.json", "git_blob_sha1": "0064a5420cad174bae589bd49e29ec62933d6db6"},
+      {"path": "src/basic_memory/services/context_service.py", "git_blob_sha1": "54d5d50506f7d7250bbfe9aad0a895e5bfa0d9e4"},
+      {"path": "src/basic_memory/deps/services.py", "git_blob_sha1": "f44b225ac60bbf77ac9549359c9bf77d4113f191"},
+      {"path": "tests/services/test_context_service.py", "git_blob_sha1": "4d629c301810fd098963bbfe171cb432e8bdea68"},
+      {"path": "src/basic_memory/config_models.py", "git_blob_sha1": "f77a4d3736285ba7564407f026a3e54c83216630"},
+      {"path": "src/basic_memory/mcp/tools/project_management.py", "git_blob_sha1": "51352b604b6cbd7ab35ed6ae09cafa424b1ce4f4"},
+      {"path": "src/basic_memory/man/man7/skills(7).md", "git_blob_sha1": "8ac6b2bab4f78ff550bb2b20ade111fbf1b0550f"}
+    ]
+  },
+  "project_separation_gate": {
+    "state": "blocked_by_source_and_wiring",
+    "user_problem": "A project-scoped memory client must not reveal another project's metadata or content through graph traversal.",
+    "source_evidence": [
+      "ContextService defaults cross_project_traversal to true for local installs",
+      "ordinary service wiring constructs ContextService without overriding that default",
+      "the exact regression expects enabled traversal to hydrate the other-project target and child relation",
+      "BASIC_MEMORY_MCP_PROJECT constrains routing and project-management operations but is not wired to the context traversal control",
+      "no reviewed local STDIO environment or CLI option sets cross_project_traversal false"
+    ],
+    "acceptance_fixture": {
+      "setup": "Create project-alpha and project-beta; alpha owns a relation label distinct from the unique beta target, and beta owns a child link.",
+      "pass": "An alpha context request returns no hydrated beta title, path, external ID, child graph link or body; the alpha-authored label may remain.",
+      "stop": "The exact artifact lacks confinement on local STDIO, or any backend-hydrated beta title, path, external ID, child graph link or body appears."
+    },
+    "acceptable_resolution": [
+      "a stable release exposes and fail-closes project confinement for the local STDIO MCP path",
+      "a reviewed project-confined wrapper blocks bm_context/build_context and filters every cross-project metadata and content path"
+    ]
+  },
+  "compatibility": {
+    "removed_tools": ["bm_project", "bm_schema"],
+    "replacement_tools": [
+      "bm_project_list",
+      "bm_project_create",
+      "bm_recent",
+      "bm_schema_validate",
+      "bm_schema_infer",
+      "bm_schema_diff"
+    ],
+    "first_read_only_call_if_unblocked": {"tool": "bm_project_list", "arguments": {}},
+    "allowlist_and_hook_review_required": true,
+    "read_only_caveat": "BASIC_MEMORY_READ_ONLY hides mutation tools, but indexing can still write frontmatter and run a watcher unless BASIC_MEMORY_INDEX_CHANGES=false."
+  },
+  "skill_trust_gate": {
+    "bundled_skills": "always served over MCP by the exact release",
+    "note_skills_default": "off",
+    "note_skill_activation": "per project through bm project skills",
+    "risk": "Any agent that can write a note can author byte-for-byte instruction content if note skills are enabled.",
+    "first_trial_policy": [
+      "keep note skills disabled",
+      "do not infer Bob discovery, loading or instruction-following from server resource availability",
+      "evaluate any future note-skill activation with separate writer/reader trust and non-activation fixtures"
+    ]
+  },
+  "execution_gate": {
+    "authorized": false,
+    "profile_allowed_by_memory_runtime_protocol": false,
+    "reason": "Project confinement is not exposed for the reviewed local STDIO path; published wheel bytes were not downloaded or observed.",
+    "prohibited": [
+      "download, install, import or execute Basic Memory v1.1.0 under this review",
+      "replace the schema-12 v1.0.0 profile pin with this record",
+      "enable note skills",
+      "use the removed bm_project or bm_schema calls",
+      "claim Bob compatibility, backend qualification or production readiness"
+    ]
+  },
+  "unverified": [
+    "downloaded wheel byte identity and dependency closure",
+    "MCP initialization and exact runtime tool list",
+    "project-confined graph traversal on local STDIO",
+    "Bob discovery, approval and workflow behavior",
+    "indexer and watcher side effects under read-only mode",
+    "bundled or note-skill discovery, activation and instruction following",
+    "concurrency, interruption recovery, deletion convergence and backup erasure",
+    "privacy, AGPL deployment obligations and production readiness"
+  ]
+}
