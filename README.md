@@ -192,6 +192,12 @@ explicit graph relations across projects and hydrates target metadata, so the
 gate now defers execution until a stable confined release or reviewed
 project-confined wrapper passes the named A-to-B disclosure fixture.
 
+The [Basic Memory v1.1.0 re-review](qualifications/basic-memory-v1.1.0/README.md)
+records the stable release's breaking tool and skill-trust boundaries. Its
+adjacent offline wrapper policy binds four read tools to one project and rejects
+graph context and cross-project normalized results. No source-pinned MCP
+normalizer or process bridge exists, so v1.1.0 remains unexecuted and deferred.
+
 The backend-neutral
 [runtime trial protocol](qualifications/memory-runtime-trial-v1/README.md)
 defines one evidence shape for project-memory trials. Engram v3.7.2 is the

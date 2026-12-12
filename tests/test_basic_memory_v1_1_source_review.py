@@ -37,6 +37,25 @@ class BasicMemoryV11SourceReviewTests(unittest.TestCase):
             reviewed["src/basic_memory/man/man7/skills(7).md"],
             "8ac6b2bab4f78ff550bb2b20ade111fbf1b0550f",
         )
+        self.assertEqual(
+            {
+                path: reviewed[path]
+                for path in (
+                    "src/basic_memory/mcp/tools/read.py",
+                    "src/basic_memory/mcp/tools/listing.py",
+                    "src/basic_memory/mcp/tools/find_files.py",
+                    "src/basic_memory/mcp/tools/ranked_search.py",
+                    "src/basic_memory/mcp/tools/context.py",
+                )
+            },
+            {
+                "src/basic_memory/mcp/tools/read.py": "d9028fbf2fc56f6e06e29c54ee180c9515c920ee",
+                "src/basic_memory/mcp/tools/listing.py": "bcc50c380b24277fcb75bf0a0e6185b657910297",
+                "src/basic_memory/mcp/tools/find_files.py": "35a9e89536c513d2f09c962d9fd3ca118b099ebb",
+                "src/basic_memory/mcp/tools/ranked_search.py": "47071bf77aba768d17deea6c5b16a0cc2101e8d7",
+                "src/basic_memory/mcp/tools/context.py": "64d50596297156935e68140c2eee4e9551c8b417",
+            },
+        )
 
     def test_local_stdio_confinement_remains_a_stop(self) -> None:
         gate = self.profile["project_separation_gate"]
@@ -69,6 +88,11 @@ class BasicMemoryV11SourceReviewTests(unittest.TestCase):
         self.assertEqual(
             self.profile["decision"], "defer_pending_local_stdio_project_confinement"
         )
+
+        wrapper = self.profile["offline_wrapper_gate"]
+        self.assertTrue(wrapper["implemented"])
+        self.assertFalse(wrapper["runtime_registered"])
+        self.assertFalse(wrapper["source_pinned_mcp_normalizer_implemented"])
 
 
 if __name__ == "__main__":

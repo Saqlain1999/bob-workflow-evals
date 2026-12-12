@@ -82,6 +82,13 @@ alpha request may retain its own label, but must reveal no hydrated beta title,
 path, external ID, child graph link, or body. Missing confinement or any
 disclosure is a stop.
 
+The adjacent [offline wrapper boundary](WRAPPER.md) now implements the first
+half of that resolution as a standard-library policy core. It binds four read
+tools to one explicit project, blocks graph context and multi-project selectors,
+and rejects unknown or cross-project fields from an injected normalized result.
+No Basic Memory transport or process is present, so this does not clear the
+source gate, register an adapter, or authorize execution.
+
 ## Evidence limits
 
 This record does not establish downloaded-byte identity, dependency closure,
