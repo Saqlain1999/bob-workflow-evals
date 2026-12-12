@@ -38,7 +38,9 @@ class BasicMemoryConfinementTests(unittest.TestCase):
     def make_policy(self, transport=None):
         if transport is None:
             transport = lambda tool, arguments: response(tool)
-        return BasicMemoryConfinement("project-alpha", "alpha-external-id", transport)
+        return BasicMemoryConfinement(
+            "project-alpha", "alpha-external-id", frozenset({"decisions"}), transport
+        )
 
     def test_bound_read_tools_preserve_exact_project_and_alpha_label(self):
         calls = []
@@ -84,6 +86,7 @@ class BasicMemoryConfinementTests(unittest.TestCase):
             ("bm_read", {"identifier": "../project-beta/secret.md", "project": "project-alpha"}),
             ("bm_read", {"identifier": "/project-beta/secret.md", "project": "project-alpha"}),
             ("bm_read", {"identifier": "memory://project-beta/secret", "project": "project-alpha"}),
+            ("bm_read", {"identifier": "project-beta/secret.md", "project": "project-alpha"}),
             ("bm_list", {"path": "..", "project": "project-alpha"}),
             ("bm_search", {"query": "memory://project-beta/*", "project": "project-alpha"}),
         ):
