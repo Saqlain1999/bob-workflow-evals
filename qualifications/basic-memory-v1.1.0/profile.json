@@ -27,6 +27,11 @@
       {"path": "tests/services/test_context_service.py", "git_blob_sha1": "4d629c301810fd098963bbfe171cb432e8bdea68"},
       {"path": "src/basic_memory/config_models.py", "git_blob_sha1": "f77a4d3736285ba7564407f026a3e54c83216630"},
       {"path": "src/basic_memory/mcp/tools/project_management.py", "git_blob_sha1": "51352b604b6cbd7ab35ed6ae09cafa424b1ce4f4"},
+      {"path": "src/basic_memory/mcp/tools/read.py", "git_blob_sha1": "d9028fbf2fc56f6e06e29c54ee180c9515c920ee"},
+      {"path": "src/basic_memory/mcp/tools/listing.py", "git_blob_sha1": "bcc50c380b24277fcb75bf0a0e6185b657910297"},
+      {"path": "src/basic_memory/mcp/tools/find_files.py", "git_blob_sha1": "35a9e89536c513d2f09c962d9fd3ca118b099ebb"},
+      {"path": "src/basic_memory/mcp/tools/ranked_search.py", "git_blob_sha1": "47071bf77aba768d17deea6c5b16a0cc2101e8d7"},
+      {"path": "src/basic_memory/mcp/tools/context.py", "git_blob_sha1": "64d50596297156935e68140c2eee4e9551c8b417"},
       {"path": "src/basic_memory/man/man7/skills(7).md", "git_blob_sha1": "8ac6b2bab4f78ff550bb2b20ade111fbf1b0550f"}
     ]
   },
@@ -86,6 +91,21 @@
       "use the removed bm_project or bm_schema calls",
       "claim Bob compatibility, backend qualification or production readiness"
     ]
+  },
+  "offline_wrapper_gate": {
+    "implemented": true,
+    "runtime_registered": false,
+    "allowed_tools": ["bm_read", "bm_list", "bm_find", "bm_search"],
+    "blocked_before_transport": [
+      "bm_context and build_context",
+      "project enumeration and management",
+      "multi-project search",
+      "mutations, schema tools and unknown tools",
+      "qualified, absolute and parent-traversing identifiers"
+    ],
+    "normalized_response_required": true,
+    "source_pinned_mcp_normalizer_implemented": false,
+    "acceptance": "alpha-owned relation labels may remain; any hydrated beta title, path, external ID, child graph link or body fails closed"
   },
   "unverified": [
     "downloaded wheel byte identity and dependency closure",
