@@ -53,7 +53,13 @@ def _project(value: Any) -> str:
     return value
 
 
-def _relative(label: str, value: Any, *, root_allowed: bool = False) -> str:
+def _relative(
+    label: str,
+    value: Any,
+    *,
+    root_allowed: bool = False,
+    allowed_roots: frozenset[str] = frozenset(),
+) -> str:
     if not isinstance(value, str) or not value:
         raise ConfinementError(f"{label} must be non-empty text")
     if value == "/" and root_allowed:
@@ -63,6 +69,8 @@ def _relative(label: str, value: Any, *, root_allowed: bool = False) -> str:
     parts = PurePosixPath(value).parts
     if not parts or any(part in {"", ".", ".."} for part in parts):
         raise ConfinementError(f"{label} must stay inside the bound project")
+    if len(parts) > 1 and parts[0] not in allowed_roots:
+        raise ConfinementError(f"{label} does not start in a reviewed project-local root")
     return value
 
 
@@ -76,11 +84,22 @@ class BasicMemoryConfinement:
     enter the result.
     """
 
-    def __init__(self, project: str, project_external_id: str, transport: Transport) -> None:
+    def __init__(
+        self,
+        project: str,
+        project_external_id: str,
+        allowed_roots: frozenset[str],
+        transport: Transport,
+    ) -> None:
         self.project = _project(project)
         if not isinstance(project_external_id, str) or not project_external_id:
             raise ValueError("project_external_id must be non-empty text")
         self.project_external_id = project_external_id
+        if not isinstance(allowed_roots, frozenset) or not allowed_roots:
+            raise ValueError("allowed_roots must be a non-empty frozen set")
+        if any(not PROJECT.fullmatch(item) for item in allowed_roots):
+            raise ValueError("each allowed root must be an unqualified identifier")
+        self.allowed_roots = allowed_roots
         self.transport = transport
 
     def call(self, tool: str, arguments: Mapping[str, Any]) -> Dict[str, Any]:
@@ -97,13 +116,22 @@ class BasicMemoryConfinement:
 
         checked: Dict[str, Any] = dict(arguments)
         if tool == "bm_read":
-            checked["identifier"] = _relative("identifier", checked.get("identifier"))
+            checked["identifier"] = _relative(
+                "identifier", checked.get("identifier"), allowed_roots=self.allowed_roots
+            )
         elif tool in {"bm_list", "bm_find"}:
-            checked["path"] = _relative("path", checked.get("path", "/"), root_allowed=True)
+            checked["path"] = _relative(
+                "path",
+                checked.get("path", "/"),
+                root_allowed=True,
+                allowed_roots=self.allowed_roots,
+            )
         elif tool == "bm_search":
             for key in ("identifier", "path"):
                 if checked.get(key) is not None:
-                    checked[key] = _relative(key, checked[key])
+                    checked[key] = _relative(
+                        key, checked[key], allowed_roots=self.allowed_roots
+                    )
             query = checked.get("query")
             if isinstance(query, str) and query.startswith("memory://"):
                 raise ConfinementError("memory URLs are outside the confined search contract")
@@ -139,7 +167,7 @@ class BasicMemoryConfinement:
             for key in ("title", "external_id"):
                 if not isinstance(record[key], str) or not record[key]:
                     raise ConfinementError(f"record {key} must be non-empty text")
-            _relative("record path", record["path"])
+            _relative("record path", record["path"], allowed_roots=self.allowed_roots)
             if record["body"] is not None and not isinstance(record["body"], str):
                 raise ConfinementError("record body must be text or null")
             labels = record["authored_relation_labels"]
