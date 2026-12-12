@@ -9,8 +9,11 @@ with Basic Memory.
 ## Activation and non-activation
 
 Activate the policy only after a caller has selected one explicit project and
-its exact external ID. The allowlist is `bm_read`, `bm_list`, `bm_find`, and
-`bm_search`. Every call must explicitly repeat the same project. The policy
+its exact external ID and a non-empty frozen set of reviewed project-local root
+folders. The allowlist is `bm_read`, `bm_list`, `bm_find`, and `bm_search`.
+Every call must explicitly repeat the same project. Multi-segment request and
+result paths must start in one of those roots, so another project prefix cannot
+be treated as a folder. The policy
 blocks `bm_context`/`build_context`, project enumeration and management,
 `bm_recent`, schema tools, mutations, unknown tools, multi-project search,
 memory URLs, absolute paths, parent traversal, and unknown arguments before an
