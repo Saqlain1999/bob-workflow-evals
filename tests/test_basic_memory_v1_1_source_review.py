@@ -92,7 +92,20 @@ class BasicMemoryV11SourceReviewTests(unittest.TestCase):
         wrapper = self.profile["offline_wrapper_gate"]
         self.assertTrue(wrapper["implemented"])
         self.assertFalse(wrapper["runtime_registered"])
-        self.assertFalse(wrapper["source_pinned_mcp_normalizer_implemented"])
+        self.assertTrue(wrapper["source_pinned_mcp_normalizer_implemented"])
+        self.assertEqual(
+            wrapper["normalized_tools"],
+            ["bm_list", "bm_find without projected fields", "bm_search entity rows"],
+        )
+        self.assertIn("bm_read JSON omits", wrapper["mapping_gaps"][0])
+        self.assertIn("projected frontmatter", wrapper["mapping_gaps"][1])
+        self.assertEqual(
+            wrapper["normalizer_source_dependencies"]["fastmcp"]["version"], "4.2.6"
+        )
+        self.assertEqual(
+            wrapper["normalizer_source_dependencies"]["mcp_python_sdk"]["version"],
+            "2.3.0",
+        )
 
 
 if __name__ == "__main__":

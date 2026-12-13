@@ -28,9 +28,16 @@
       {"path": "src/basic_memory/config_models.py", "git_blob_sha1": "f77a4d3736285ba7564407f026a3e54c83216630"},
       {"path": "src/basic_memory/mcp/tools/project_management.py", "git_blob_sha1": "51352b604b6cbd7ab35ed6ae09cafa424b1ce4f4"},
       {"path": "src/basic_memory/mcp/tools/read.py", "git_blob_sha1": "d9028fbf2fc56f6e06e29c54ee180c9515c920ee"},
+      {"path": "src/basic_memory/mcp/note_reads.py", "git_blob_sha1": "6408f1ac8129635579142033e2a598fb61146471"},
       {"path": "src/basic_memory/mcp/tools/listing.py", "git_blob_sha1": "bcc50c380b24277fcb75bf0a0e6185b657910297"},
       {"path": "src/basic_memory/mcp/tools/find_files.py", "git_blob_sha1": "35a9e89536c513d2f09c962d9fd3ca118b099ebb"},
+      {"path": "src/basic_memory/mcp/metadata_find.py", "git_blob_sha1": "51a2e921c34a7ab5f546d8fe6744398880b2b11a"},
       {"path": "src/basic_memory/mcp/tools/ranked_search.py", "git_blob_sha1": "47071bf77aba768d17deea6c5b16a0cc2101e8d7"},
+      {"path": "src/basic_memory/schemas/directory.py", "git_blob_sha1": "0f8bb56208c4f8963b609102ccecb325378964fb"},
+      {"path": "src/basic_memory/mcp/server.py", "git_blob_sha1": "dc60856fccc49c2213df8542aae80776ec9a8537"},
+      {"path": "src/basic_memory/cli/commands/mcp.py", "git_blob_sha1": "08caffb30d8a1f27ef48ba5b9dd36e209ed16b31"},
+      {"path": "pyproject.toml", "git_blob_sha1": "64160931e2d40a561f1f3e951c691b56c9b39017"},
+      {"path": "uv.lock", "git_blob_sha1": "96b414b6247fee1a76eea14136ea513fbd5d7e5e"},
       {"path": "src/basic_memory/mcp/tools/context.py", "git_blob_sha1": "64d50596297156935e68140c2eee4e9551c8b417"},
       {"path": "src/basic_memory/man/man7/skills(7).md", "git_blob_sha1": "8ac6b2bab4f78ff550bb2b20ade111fbf1b0550f"}
     ]
@@ -104,12 +111,30 @@
       "qualified, absolute and parent-traversing identifiers"
     ],
     "normalized_response_required": true,
-    "source_pinned_mcp_normalizer_implemented": false,
+    "source_pinned_mcp_normalizer_implemented": true,
+    "normalizer_source_dependencies": {
+      "fastmcp": {
+        "version": "4.2.6",
+        "result_conversion_blob": "5436bc831d6961b97c6d1bee91bfa6072e13d8ce",
+        "union_wrapper_blob": "a34674c1136f4ea3287548af31ebc2c8642d5aad"
+      },
+      "mcp_python_sdk": {
+        "version": "2.3.0",
+        "client_stdio_blob": "6a3ad121115006f25739e073d409349ed55265d7",
+        "server_stdio_blob": "de8bbae5f18f31de5ee419776f64e23ea4d92d4c"
+      }
+    },
+    "normalized_tools": ["bm_list", "bm_find without projected fields", "bm_search entity rows"],
+    "mapping_gaps": [
+      "bm_read JSON omits the note external ID required by the confined record",
+      "bm_find projected frontmatter has no reviewed destination in the confined record"
+    ],
     "acceptance": "alpha-owned relation labels may remain; any hydrated beta title, path, external ID, child graph link or body fails closed"
   },
   "unverified": [
     "downloaded wheel byte identity and dependency closure",
-    "MCP initialization and exact runtime tool list",
+    "MCP initialization, exact runtime tool list and runtime response completeness",
+    "bm_read external-ID mapping and projected bm_find field mapping",
     "project-confined graph traversal on local STDIO",
     "Bob discovery, approval and workflow behavior",
     "indexer and watcher side effects under read-only mode",
