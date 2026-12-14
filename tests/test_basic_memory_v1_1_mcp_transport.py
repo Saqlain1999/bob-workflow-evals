@@ -58,6 +58,30 @@ class BasicMemoryMCPTransportTests(unittest.TestCase):
                 self.assertEqual(value["project_external_id"], PROJECT_ID)
                 self.assertEqual(value["records"][0]["external_id"], "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa")
 
+    def test_exact_v1_1_listing_has_no_revision_token_for_a_later_read(self):
+        for name in ("bm-list-response.jsonl", "bm-find-response.jsonl"):
+            with self.subTest(name=name):
+                value = json.loads(fixture(name))
+                node = value["result"]["structuredContent"]["result"]["nodes"][0]
+                self.assertIsNone(node["checksum"])
+
+                node["checksum"] = "c" * 64
+                payload = value["result"]["structuredContent"]["result"]
+                value["result"]["content"][0]["text"] = json.dumps(
+                    payload, separators=(",", ":")
+                )
+                frame = json.dumps(value, separators=(",", ":")).encode() + b"\n"
+                tool = "bm_list" if name.startswith("bm-list") else "bm_find"
+                with self.assertRaisesRegex(BasicMemoryProtocolError, "revision checksum"):
+                    normalize_call_response(
+                        tool,
+                        arguments(tool),
+                        1 if tool == "bm_list" else 2,
+                        frame,
+                        PROJECT,
+                        PROJECT_ID,
+                    )
+
     def test_text_and_structured_payload_must_match(self):
         value = json.loads(fixture("bm-search-response.jsonl"))
         value["result"]["content"][0]["text"] = "{}"

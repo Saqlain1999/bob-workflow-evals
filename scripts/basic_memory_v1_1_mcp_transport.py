@@ -228,6 +228,10 @@ def _listing(payload: Any, project: str) -> list[Dict[str, Any]]:
             continue
         if node["type"] != "file" or node["children"] != []:
             raise BasicMemoryProtocolError("directory node type or children do not match the reviewed shape")
+        if node["checksum"] is not None:
+            raise BasicMemoryProtocolError(
+                "exact v1.1 optimized directory results do not carry a revision checksum"
+            )
         records.append(_record(project, node["title"], node["file_path"], node["external_id"], None))
     return records
 

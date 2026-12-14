@@ -66,9 +66,21 @@ arbitrary projected frontmatter that has no reviewed destination in the record
 contract and is also refused. No permalink or path is substituted as an
 external ID.
 
+A prior `bm_list` or listing-mode `bm_find` result cannot safely fill this gap.
+Both tools call the optimized directory service, whose file-node construction
+omits the checksum even though the response schema permits that optional field.
+The exact v1.1 response therefore carries an external ID but no accepted-revision
+token to compare with `bm_read`'s checksum. A list-then-read sequence could race a
+change or bind an unconfirmed identifier to a different revision. The fixtures keep
+that checksum `null`, and the normalizer rejects a non-null value as outside the
+reviewed release shape. `bm_read` stays excluded until one response or an atomic
+backend operation supplies both identity and accepted revision.
+
 The four JSONL responses under `fixtures/` are constructed from the pinned
 public result schemas and FastMCP/MCP source. They are not captured runtime
-output. Three demonstrate the accepted listing/find/search shapes; the fourth
+output. Three demonstrate the accepted listing/find/search shapes; listing and
+find file nodes deliberately carry a null checksum because that is the
+optimized v1.1 directory response. The fourth
 contains a uniquely named beta result and must fail before it reaches the
 policy. Passing these offline fixtures proves parser behavior, not a Basic
 Memory server response.

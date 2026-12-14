@@ -97,6 +97,16 @@ fields are likewise outside this record contract. No Basic Memory process is
 started and these mapping gaps keep the source gate, adapter registration and
 execution authorization blocked.
 
+The reviewed two-step alternative is also blocked. `bm_list` and listing-mode
+`bm_find` use the optimized directory service, which omits the file checksum
+from its response construction. A listing can supply an external ID, and a
+later `bm_read` can supply a checksum and body, but there is no shared revision
+token with which to prove that the two responses describe the same accepted
+revision. The constructed listing fixtures preserve the exact null checksum;
+the normalizer rejects an invented non-null value. This prevents a
+time-of-check/time-of-use window from being presented as identity-preserving
+read evidence.
+
 ## Evidence limits
 
 This record does not establish downloaded-byte identity, dependency closure,

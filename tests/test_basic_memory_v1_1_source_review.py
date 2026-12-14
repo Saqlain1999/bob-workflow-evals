@@ -44,6 +44,8 @@ class BasicMemoryV11SourceReviewTests(unittest.TestCase):
                     "src/basic_memory/mcp/tools/read.py",
                     "src/basic_memory/mcp/tools/listing.py",
                     "src/basic_memory/mcp/tools/find_files.py",
+                    "src/basic_memory/mcp/clients/directory.py",
+                    "src/basic_memory/services/directory_service.py",
                     "src/basic_memory/mcp/tools/ranked_search.py",
                     "src/basic_memory/mcp/tools/context.py",
                 )
@@ -52,6 +54,8 @@ class BasicMemoryV11SourceReviewTests(unittest.TestCase):
                 "src/basic_memory/mcp/tools/read.py": "d9028fbf2fc56f6e06e29c54ee180c9515c920ee",
                 "src/basic_memory/mcp/tools/listing.py": "bcc50c380b24277fcb75bf0a0e6185b657910297",
                 "src/basic_memory/mcp/tools/find_files.py": "35a9e89536c513d2f09c962d9fd3ca118b099ebb",
+                "src/basic_memory/mcp/clients/directory.py": "a71ee9aa314a771e66fc3ff48d5418f7d98d6bea",
+                "src/basic_memory/services/directory_service.py": "1dbeb1a9930dd5f2932a1edf075cd078c4bf26f8",
                 "src/basic_memory/mcp/tools/ranked_search.py": "47071bf77aba768d17deea6c5b16a0cc2101e8d7",
                 "src/basic_memory/mcp/tools/context.py": "64d50596297156935e68140c2eee4e9551c8b417",
             },
@@ -99,6 +103,7 @@ class BasicMemoryV11SourceReviewTests(unittest.TestCase):
         )
         self.assertIn("bm_read JSON omits", wrapper["mapping_gaps"][0])
         self.assertIn("projected frontmatter", wrapper["mapping_gaps"][1])
+        self.assertIn("revision checksum", wrapper["mapping_gaps"][2])
         self.assertEqual(
             wrapper["normalizer_source_dependencies"]["fastmcp"]["version"], "4.2.6"
         )
