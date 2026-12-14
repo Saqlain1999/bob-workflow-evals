@@ -195,8 +195,11 @@ project-confined wrapper passes the named A-to-B disclosure fixture.
 The [Basic Memory v1.1.0 re-review](qualifications/basic-memory-v1.1.0/README.md)
 records the stable release's breaking tool and skill-trust boundaries. Its
 adjacent offline wrapper policy binds four read tools to one project and rejects
-graph context and cross-project normalized results. No source-pinned MCP
-normalizer or process bridge exists, so v1.1.0 remains unexecuted and deferred.
+graph context and cross-project normalized results. A source-pinned MCP framing
+and response normalizer now maps only the exact listing and entity-search shapes
+that carry the required identities; it fails closed because the release's JSON
+`bm_read` result omits the note external ID. No process bridge or runtime
+response exists, so v1.1.0 remains unexecuted and deferred.
 
 The backend-neutral
 [runtime trial protocol](qualifications/memory-runtime-trial-v1/README.md)

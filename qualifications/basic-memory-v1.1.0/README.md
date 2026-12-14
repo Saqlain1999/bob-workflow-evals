@@ -86,14 +86,32 @@ The adjacent [offline wrapper boundary](WRAPPER.md) now implements the first
 half of that resolution as a standard-library policy core. It binds four read
 tools to one explicit project, blocks graph context and multi-project selectors,
 and rejects unknown or cross-project fields from an injected normalized result.
-No Basic Memory transport or process is present, so this does not clear the
-source gate, register an adapter, or authorize execution.
+Its source-pinned [MCP normalizer](WRAPPER.md#mcp-framing-and-normalization)
+implements the next offline boundary behind an injected byte exchange. It
+accepts only newline-delimited `tools/call` responses whose text and structured
+payloads agree, maps file-list and entity-search identities into the confined
+contract, and rejects the public alpha-to-beta disclosure response. Exact
+v1.1.0 `bm_read(output_format="json")` omits the note external ID, so the
+normalizer blocks `bm_read` rather than inventing one; projected `bm_find`
+fields are likewise outside this record contract. No Basic Memory process is
+started and these mapping gaps keep the source gate, adapter registration and
+execution authorization blocked.
+
+The reviewed two-step alternative is also blocked. `bm_list` and listing-mode
+`bm_find` use the optimized directory service, which omits the file checksum
+from its response construction. A listing can supply an external ID, and a
+later `bm_read` can supply a checksum and body, but there is no shared revision
+token with which to prove that the two responses describe the same accepted
+revision. The constructed listing fixtures preserve the exact null checksum;
+the normalizer rejects an invented non-null value. This prevents a
+time-of-check/time-of-use window from being presented as identity-preserving
+read evidence.
 
 ## Evidence limits
 
 This record does not establish downloaded-byte identity, dependency closure,
-MCP initialization, live tool discovery, Bob compatibility, runtime project
-separation, watcher/index behavior, note-skill activation, concurrency,
-recovery, deletion convergence, privacy or licence approval, or production
-readiness. The v1.0.0 protocol pin remains unchanged; v1.1.0 is not an allowed
-runtime-trial profile.
+MCP initialization, live tool discovery, runtime response completeness,
+`bm_read` identity mapping, Bob compatibility, runtime project separation,
+watcher/index behavior, note-skill activation, concurrency, recovery, deletion
+convergence, privacy or licence approval, or production readiness. The v1.0.0
+protocol pin remains unchanged; v1.1.0 is not an allowed runtime-trial profile.
