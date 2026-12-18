@@ -1,5 +1,38 @@
 # Local software validation
 
+## Engram v3.8.0 stable release gate — 18 December 2026 (UTC)
+
+Engram v3.8.0 was published on 16 December 2026 at exact commit
+`f575a0bbf96fb61a01fa94e8f59642d67cdc544c`. The public checksum file and
+Linux/amd64 archive were downloaded to a disposable directory. No archive
+member was executed.
+
+| Check | Observed result |
+| --- | --- |
+| Source identity | Tag `v3.8.0`; exact commit; MIT licence blob; exact `go.mod`, MCP, core-contract and contract-document blobs pinned |
+| Checksum identity | 588-byte `checksums.txt` SHA-256 `69643bcae9aeb0b0086c6dd181c9f773fd8ff8aaf5a4eee7b213f4e4eb418af8` |
+| Archive identity | 8,663,012 bytes; SHA-256 `e2150199005ebb5b8177eae293497f5e9e798891b31e1a10d1ac5c68e0a57738`; GitHub asset metadata, checksum file and downloaded bytes agree |
+| Exact inventory | Three regular mode-`0755` members matched order, size and independently observed digest |
+| Executable identity | 23,347,362-byte `engram`; SHA-256 `2a267fc5ee47300998a3fc069477e6efa1f0cd080d318a3d6e6151fc5705a1fe` |
+| Advisory correction | Exact source and binary metadata identify `github.com/buger/jsonparser v1.1.2`; the specific v3.7.2 advisory blocker is cleared |
+| Authorization boundary | `execution_performed: false`; `execution_allowed: false`; remaining reason is `same_contract_runtime_trial_not_authorized` |
+| Focused artifact suite | 7/7 passed, including refusal to relabel an affected dependency as fixed |
+| Combined local suite | 160/160 passed with `ResourceWarning` fatal |
+| Portable syntax/data | Python 3.10 grammar parsed 34 files; eight JSON files parsed |
+| Local documentation links | 51 links across 32 Markdown files; no missing targets |
+
+The release changes more than the affected dependency. It adds a digest-bound
+six-operation HTTP projection, operation-ID save-result recovery, mandatory
+`expected_project` ownership checks on update, project-scoped timeline behavior
+and other runtime changes. None is inherited as v3.7.2 adapter or runtime
+evidence. A new profile must choose and source-pin one transport, map all ten
+behaviors and pass the disclosure fixtures before any separately authorized
+process trial.
+
+This is source, downloaded-byte, archive-inventory and dependency evidence. It
+is not process execution, MCP/HTTP initialization, Bob compatibility, adapter
+registration, backend qualification or production readiness.
+
 ## Engram release-asset staging gate — updated 10 December 2026 (UTC)
 
 The exact published Linux/amd64 release archive was downloaded to a disposable
@@ -25,8 +58,8 @@ Embedded module metadata in the exact staged binary identifies
 `github.com/buger/jsonparser v1.1.1`, which is affected by high-severity
 denial-of-service advisory `GHSA-6g7g-w4f8-9c9x`. The dependency is fixed in
 v1.1.2 and Engram main commit
-`9e819ebea8c2d284e862d0938063789159b8c9c6`, but no newer reviewed stable
-Engram release contains that fix. Evidence therefore records
+`9e819ebea8c2d284e862d0938063789159b8c9c6`. Stable v3.8.0 now contains the
+fixed dependency, but the exact v3.7.2 artifact remains affected. Its evidence records
 `execution_allowed: false`; the staged v3.7.2 file was not run.
 
 Observed on Linux with Python 3.12.14:

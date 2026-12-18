@@ -9,6 +9,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 
@@ -51,6 +52,8 @@ def write_archive(path, *, members=None):
 
 def profile(path):
     return GATE.ArtifactProfile(
+        release_version="v0.0.0",
+        source_commit="0" * 40,
         filename=path.name,
         size=path.stat().st_size,
         sha256=sha(path.read_bytes()),
@@ -59,6 +62,9 @@ def profile(path):
             GATE.ReviewedMember(name, len(content), 0o755, sha(content))
             for name, content in CONTENTS.items()
         ),
+        security_dependency_version=GATE.SECURITY_AFFECTED_VERSION,
+        security_status="affected",
+        fixed_stable_release=None,
     )
 
 
@@ -96,6 +102,9 @@ class EngramArtifactGateTests(unittest.TestCase):
             self.assertEqual(evidence_path.stat().st_mode & 0o777, 0o600)
             self.assertFalse(result["execution_performed"])
             self.assertFalse(result["execution_allowed"])
+            self.assertEqual(result["schema_version"], 2)
+            self.assertEqual(result["security_review"]["status"], "affected")
+            self.assertEqual(result["execution_blocker"]["reason"], "affected_dependency")
             self.assertEqual(result["execution_blocker"]["advisory"], "GHSA-6g7g-w4f8-9c9x")
             self.assertEqual(result["execution_blocker"]["observed_version"], "v1.1.1")
             self.assertIsNone(result["execution_blocker"]["fixed_stable_release"])
@@ -201,6 +210,90 @@ class EngramArtifactGateTests(unittest.TestCase):
                 ("engram", 22_569_122, 0o755, "6b0142921ff3496e32561835c7645acbf61e8e49467976469f0b5b1153935a0c"),
             ],
         )
+
+    def test_published_v3_8_0_profile_pins_fixed_observed_archive_inventory(self):
+        reviewed = GATE.ENGRAM_V3_8_0_LINUX_AMD64
+        self.assertEqual(reviewed.source_commit, "f575a0bbf96fb61a01fa94e8f59642d67cdc544c")
+        self.assertEqual(reviewed.size, 8_663_012)
+        self.assertEqual(
+            reviewed.sha256,
+            "e2150199005ebb5b8177eae293497f5e9e798891b31e1a10d1ac5c68e0a57738",
+        )
+        self.assertEqual(reviewed.security_dependency_version, "v1.1.2")
+        self.assertEqual(reviewed.security_status, "fixed")
+        self.assertEqual(reviewed.fixed_stable_release, "v3.8.0")
+        self.assertEqual(
+            [(member.name, member.size, member.mode, member.sha256) for member in reviewed.members],
+            [
+                ("tools/cloud-sync-projects.ps1", 4_980, 0o755, "1faaa01141a6d4d3a3bd10f69f39a2c4b9ad94afa0bd3ef8cb6d80860be3a732"),
+                ("tools/cloud-sync-projects.sh", 3_340, 0o755, "24f81e118feaa38c288bb5769ae394b17ceace3e21a6fb7bf095b6747c928456"),
+                ("engram", 23_347_362, 0o755, "2a267fc5ee47300998a3fc069477e6efa1f0cd080d318a3d6e6151fc5705a1fe"),
+            ],
+        )
+
+    def test_fixed_profile_clears_advisory_but_not_runtime_authorization(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "constructed.tar.gz"
+            destination = root / "stage"
+            destination.mkdir()
+            write_archive(archive)
+            reviewed = profile(archive)
+            reviewed = replace(
+                reviewed,
+                security_dependency_version=GATE.SECURITY_FIXED_VERSION,
+                security_status="fixed",
+                fixed_stable_release=reviewed.release_version,
+            )
+            if os.name != "posix":
+                with self.assertRaisesRegex(GATE.ArtifactGateError, "POSIX"):
+                    GATE.verify_and_stage(
+                        archive,
+                        destination,
+                        root / "evidence.json",
+                        "2026-12-18T08:00:00Z",
+                        profile=reviewed,
+                    )
+                return
+            result = GATE.verify_and_stage(
+                archive,
+                destination,
+                root / "evidence.json",
+                "2026-12-18T08:00:00Z",
+                profile=reviewed,
+            )
+            self.assertEqual(result["security_review"]["status"], "fixed")
+            self.assertFalse(result["execution_performed"])
+            self.assertFalse(result["execution_allowed"])
+            self.assertEqual(
+                result["execution_blocker"],
+                {
+                    "reason": "same_contract_runtime_trial_not_authorized",
+                    "security_advisory_status": "fixed_in_observed_artifact",
+                },
+            )
+
+    def test_security_status_cannot_clear_an_affected_dependency(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            archive = root / "constructed.tar.gz"
+            destination = root / "stage"
+            destination.mkdir()
+            write_archive(archive)
+            reviewed = replace(
+                profile(archive),
+                security_status="fixed",
+                fixed_stable_release="v0.0.0",
+            )
+            with self.assertRaisesRegex(GATE.ArtifactGateError, "profile is incomplete"):
+                GATE.verify_and_stage(
+                    archive,
+                    destination,
+                    root / "evidence.json",
+                    "2026-12-18T08:00:00Z",
+                    profile=reviewed,
+                )
+            self.assertEqual(list(destination.iterdir()), [])
 
 
 if __name__ == "__main__":

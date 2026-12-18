@@ -167,13 +167,18 @@ A pass is local contract evidence only. It is not evidence of native Bob
 discovery, workflow-following, an MCP integration, durable multi-process
 storage, backup erasure, or Engram/Basic Memory/Honcho behavior.
 
-The first two backend-specific records include the
-[Engram v3.7.2 qualification gate](qualifications/engram-v3.7.2/README.md).
-It supersedes the unsupported Alpha v0.11.0 assumptions, pins the current stable
-source and release evidence, maps every contract behavior to a candidate
-mechanism or gap, and provides a non-mutating disabled project-config preview.
-It does not install or execute Engram and leaves runtime adoption blocked
-pending the named cases.
+The backend-specific records now include the
+[Engram v3.8.0 release gate](qualifications/engram-v3.8.0/README.md). Exact
+source and independently downloaded Linux/amd64 bytes contain the fixed
+`jsonparser` v1.1.2, clearing the specific advisory that blocks v3.7.2. The
+release also changes project, update, response and runtime-contract surfaces,
+so it does not inherit the v3.7.2 profile or adapter evidence and remains
+unexecuted pending a new same-contract review.
+
+The superseded
+[Engram v3.7.2 qualification gate](qualifications/engram-v3.7.2/README.md)
+retains the historical profile and exact affected-artifact evidence. It must
+not be executed or relabelled as current stable evidence.
 
 The adjacent [offline adapter slice](qualifications/engram-v3.7.2/ADAPTER.md)
 implements the four source-known policy gaps and a source-pinned MCP line and
@@ -203,8 +208,9 @@ response exists, so v1.1.0 remains unexecuted and deferred.
 
 The backend-neutral
 [runtime trial protocol](qualifications/memory-runtime-trial-v1/README.md)
-defines one evidence shape for project-memory trials. Engram v3.7.2 is the
-current executable candidate for incomplete or blocked observations; its
+defines one evidence shape for project-memory trials. Its currently registered
+Engram profile remains v3.7.2 for unchanged `not_run` records only; that binary
+is execution-blocked and v3.8.0 is not yet registered. The v3.7.2 profile's
 source-known adapter requirements and blocked revision-conflict behavior prevent
 a `qualified` decision until a reviewed, pinned adapter or revised profile clears
 those gates. Basic Memory v1.0.0 may bind only as `not_run`
