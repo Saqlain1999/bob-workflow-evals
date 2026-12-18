@@ -13,7 +13,8 @@ a binary, or call a model.
 
 | Record | Decision | Evidence boundary |
 | --- | --- | --- |
-| [`engram-v3.7.2`](engram-v3.7.2/README.md) | Adapt only after process exchange and runtime qualification | Current stable source-reviewed profile, non-mutating Bob project-config preview, offline adapter policy, and source-derived MCP response normalizer; supersedes the unsupported Alpha v0.11.0 gate; no Engram or Bob execution |
+| [`engram-v3.8.0`](engram-v3.8.0/README.md) | Security blocker cleared; runtime qualification deferred | Current stable source and downloaded Linux/amd64 bytes use the fixed dependency; changed project/runtime contracts require a new profile and same-contract review before any execution |
+| [`engram-v3.7.2`](engram-v3.7.2/README.md) | Superseded and execution-blocked | Historical source-reviewed profile, non-mutating preview, offline adapter policy and response normalizer; its exact binary contains the affected dependency and must not run |
 | [`basic-memory-v1.0.0`](basic-memory-v1.0.0/README.md) | Defer pending project confinement | Exact source shows explicit-relation context traversal can expose another project's metadata; preview remains non-mutating and no Basic Memory or Bob execution occurred |
 | [`basic-memory-v1.1.0`](basic-memory-v1.1.0/README.md) | Defer; local STDIO confinement still absent | Exact release source adds an internal traversal switch but leaves it enabled by default and unwired for local STDIO; breaking tool names and note-skill trust are recorded without downloading or executing the release |
 

@@ -1,4 +1,4 @@
-"""Fail-closed staging for the reviewed Engram v3.7.2 Linux/amd64 archive.
+"""Fail-closed staging for reviewed Engram Linux/amd64 release archives.
 
 This module verifies local bytes and stages the reviewed executable without
 starting it.  Downloading is intentionally outside this boundary.
@@ -43,14 +43,21 @@ class ReviewedMember:
 
 @dataclass(frozen=True)
 class ArtifactProfile:
+    release_version: str
+    source_commit: str
     filename: str
     size: int
     sha256: str
     executable_member: str
     members: Sequence[ReviewedMember]
+    security_dependency_version: str
+    security_status: str
+    fixed_stable_release: str | None
 
 
 ENGRAM_V3_7_2_LINUX_AMD64 = ArtifactProfile(
+    release_version="v3.7.2",
+    source_commit="c6ba9e3c0e98ffa0d5591481d8670a575e7b70b0",
     filename="engram_3.7.2_linux_amd64.tar.gz",
     size=8_365_851,
     sha256="8db9d5db1c1574b8b830aac4ffbe86c024014aed6b9a3f0406ac3361a152cdf0",
@@ -75,6 +82,42 @@ ENGRAM_V3_7_2_LINUX_AMD64 = ArtifactProfile(
             "6b0142921ff3496e32561835c7645acbf61e8e49467976469f0b5b1153935a0c",
         ),
     ),
+    security_dependency_version=SECURITY_AFFECTED_VERSION,
+    security_status="affected",
+    fixed_stable_release=None,
+)
+
+
+ENGRAM_V3_8_0_LINUX_AMD64 = ArtifactProfile(
+    release_version="v3.8.0",
+    source_commit="f575a0bbf96fb61a01fa94e8f59642d67cdc544c",
+    filename="engram_3.8.0_linux_amd64.tar.gz",
+    size=8_663_012,
+    sha256="e2150199005ebb5b8177eae293497f5e9e798891b31e1a10d1ac5c68e0a57738",
+    executable_member="engram",
+    members=(
+        ReviewedMember(
+            "tools/cloud-sync-projects.ps1",
+            4_980,
+            0o755,
+            "1faaa01141a6d4d3a3bd10f69f39a2c4b9ad94afa0bd3ef8cb6d80860be3a732",
+        ),
+        ReviewedMember(
+            "tools/cloud-sync-projects.sh",
+            3_340,
+            0o755,
+            "24f81e118feaa38c288bb5769ae394b17ceace3e21a6fb7bf095b6747c928456",
+        ),
+        ReviewedMember(
+            "engram",
+            23_347_362,
+            0o755,
+            "2a267fc5ee47300998a3fc069477e6efa1f0cd080d318a3d6e6151fc5705a1fe",
+        ),
+    ),
+    security_dependency_version=SECURITY_FIXED_VERSION,
+    security_status="fixed",
+    fixed_stable_release="v3.8.0",
 )
 
 
@@ -108,12 +151,21 @@ def _existing_directory(path: Path, label: str) -> None:
 
 def _validate_profile(profile: ArtifactProfile) -> None:
     if (
-        not profile.filename
+        not profile.release_version
+        or re.fullmatch(r"v\d+\.\d+\.\d+", profile.release_version) is None
+        or re.fullmatch(r"[0-9a-f]{40}", profile.source_commit) is None
+        or not profile.filename
         or Path(profile.filename).name != profile.filename
         or profile.size <= 0
         or SHA256.fullmatch(profile.sha256) is None
         or not profile.executable_member
         or not profile.members
+        or profile.security_dependency_version not in {SECURITY_AFFECTED_VERSION, SECURITY_FIXED_VERSION}
+        or profile.security_status not in {"affected", "fixed"}
+        or (profile.security_status == "affected" and profile.security_dependency_version != SECURITY_AFFECTED_VERSION)
+        or (profile.security_status == "fixed" and profile.security_dependency_version != SECURITY_FIXED_VERSION)
+        or (profile.security_status == "affected" and profile.fixed_stable_release is not None)
+        or (profile.security_status == "fixed" and profile.fixed_stable_release != profile.release_version)
     ):
         raise ArtifactGateError("artifact profile is incomplete")
     names = [member.name for member in profile.members]
@@ -242,8 +294,12 @@ def verify_and_stage(
         staged = True
 
         evidence: dict[str, object] = {
-            "schema_version": 1,
+            "schema_version": 2,
             "observed_at_utc": observed_at_utc,
+            "reviewed_source": {
+                "release_version": profile.release_version,
+                "commit": profile.source_commit,
+            },
             "artifact": {
                 "name": profile.filename,
                 "size_bytes": profile.size,
@@ -265,14 +321,31 @@ def verify_and_stage(
             },
             "execution_performed": False,
             "execution_allowed": False,
-            "execution_blocker": {
+            "security_review": {
                 "advisory": SECURITY_ADVISORY,
                 "dependency": SECURITY_DEPENDENCY,
-                "observed_version": SECURITY_AFFECTED_VERSION,
+                "observed_version": profile.security_dependency_version,
                 "fixed_version": SECURITY_FIXED_VERSION,
                 "engram_upstream_fix_commit": ENGRAM_UPSTREAM_FIX_COMMIT,
-                "fixed_stable_release": None,
+                "status": profile.security_status,
+                "fixed_stable_release": profile.fixed_stable_release,
             },
+            "execution_blocker": (
+                {
+                    "reason": "affected_dependency",
+                    "advisory": SECURITY_ADVISORY,
+                    "dependency": SECURITY_DEPENDENCY,
+                    "observed_version": profile.security_dependency_version,
+                    "fixed_version": SECURITY_FIXED_VERSION,
+                    "engram_upstream_fix_commit": ENGRAM_UPSTREAM_FIX_COMMIT,
+                    "fixed_stable_release": profile.fixed_stable_release,
+                }
+                if profile.security_status == "affected"
+                else {
+                    "reason": "same_contract_runtime_trial_not_authorized",
+                    "security_advisory_status": "fixed_in_observed_artifact",
+                }
+            ),
         }
         payload = (json.dumps(evidence, indent=2, sort_keys=True) + "\n").encode("utf-8")
         descriptor = os.open(evidence_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
