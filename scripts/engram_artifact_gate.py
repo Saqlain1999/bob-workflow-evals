@@ -239,6 +239,7 @@ def verify_and_stage(
     archive = Path(archive)
     destination_directory = Path(destination_directory)
     evidence_path = Path(evidence_path)
+    _validate_profile(profile)
     if os.name != "posix":
         raise ArtifactGateError("Linux/amd64 staging requires POSIX permission semantics")
     if not archive.is_absolute() or not destination_directory.is_absolute() or not evidence_path.is_absolute():
@@ -249,7 +250,6 @@ def verify_and_stage(
         datetime.strptime(observed_at_utc, "%Y-%m-%dT%H:%M:%SZ")
     except ValueError as error:
         raise ArtifactGateError("observation time is not a real UTC date") from error
-    _validate_profile(profile)
     _existing_directory(destination_directory, "destination directory")
     _existing_directory(evidence_path.parent, "evidence directory")
     final_path = destination_directory / profile.executable_member
