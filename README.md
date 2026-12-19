@@ -174,6 +174,9 @@ source and independently downloaded Linux/amd64 bytes contain the fixed
 release also changes project, update, response and runtime-contract surfaces,
 so it does not inherit the v3.7.2 profile or adapter evidence and remains
 unexecuted pending a new same-contract review.
+Its non-executing HTTP source profile selects only the private session-owned
+loopback core contract and records the remaining revision, deletion and adapter
+gaps; it is not a runtime profile or adapter registration.
 
 The superseded
 [Engram v3.7.2 qualification gate](qualifications/engram-v3.7.2/README.md)

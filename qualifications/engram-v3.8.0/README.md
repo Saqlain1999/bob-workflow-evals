@@ -10,6 +10,14 @@ inherit the v3.7.2 profile, adapter, transport fixtures or process evidence.
 No archive member, script, package, Engram process, MCP server, Bob client or
 model was executed.
 
+The adjacent
+[HTTP source profile](http-source-profile.json) selects the smallest acceptable
+future transport boundary: an ephemeral loopback, session-owned HTTP child with
+a fresh private bearer token and the exact six-operation core contract. The
+standard-library [validator](../../scripts/validate_engram_v3_8_source_gate.py)
+keeps that source decision fail closed. It does not start the server or register
+an adapter.
+
 ## Exact source and release
 
 - Repository: <https://github.com/Gentleman-Programming/engram>
@@ -77,6 +85,31 @@ runtime boundary:
 
 The v3.7.2 policy ideas may inform a future adapter, but their exact fixtures,
 source pins and runtime protocol cannot be relabelled as v3.8.0 evidence.
+
+## Transport decision
+
+Adopt the native core HTTP contract as **reviewed metadata**, but defer its
+runtime adapter. A future first trial must use the session-owned mode rather
+than shared HTTP: the reviewed companion launches a non-detached child on an
+ephemeral loopback address, retains its stdin ownership pipe and supplies a
+fresh private 256-bit bearer token. Shared, detached, non-loopback,
+unauthenticated or inherited-token variants are outside this gate.
+
+The native projection removes a hand-maintained route list, but it deliberately
+does not certify handler response shapes or general MCP parity. Four product
+gaps remain:
+
+- `expected_project` is an atomic ownership assertion, not an accepted-revision
+  token, so it cannot prove revision-conflict refusal;
+- the `operation_id` and save-result receipt resolve uncertain saves, but the
+  update route exposes no equivalent idempotent receipt;
+- the six-operation core profile omits deletion; and
+- sanitized promotion, source freshness, project-selector confinement and
+  honest outage degradation still require adapter policy.
+
+The source profile maps all ten backend-neutral behaviors and keeps revision
+conflict and deletion source-blocked. It is not added to schema 12's reviewed
+adapter registry.
 
 ## Activation and stop conditions
 

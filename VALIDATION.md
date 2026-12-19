@@ -1,5 +1,32 @@
 # Local software validation
 
+## Engram v3.8.0 HTTP source gate — 19 December 2026 (UTC)
+
+Exact v3.8.0 source was reviewed at commit
+`f575a0bbf96fb61a01fa94e8f59642d67cdc544c`. The reviewed native core
+projection exposes six HTTP operations under contract
+`engram.core-http/v1`, revision 1, digest
+`a8bb97563ad8a869d077eac412b6b091cabf98bebf95f9308eea12341f4b330f`.
+
+The source profile selects a future ephemeral loopback, session-owned child
+with a fresh private bearer token. It rejects shared HTTP, changed operations
+or bindings, treating `expected_project` as revision evidence, inventing a
+core delete operation, unknown fields and duplicate JSON names. Revision
+conflict and deletion remain source-blocked; no adapter is registered.
+
+Validation at the proposed tree:
+
+- focused source-gate suite: 7/7 passed;
+- ResourceWarning-fatal combined suite: 167/167 passed;
+- Python 3.10 grammar parsed 36 files; nine JSON files parsed; 53 local
+  links across 32 Markdown files resolved with none missing;
+- no Engram, Pi companion, HTTP server, MCP client, Bob client, archive member
+  or model was executed.
+
+This is source and offline structural evidence. It is not process lifecycle,
+HTTP response, project-isolation, Bob compatibility, backend qualification or
+production-readiness evidence.
+
 ## Engram v3.8.0 stable release gate — 18 December 2026 (UTC)
 
 Engram v3.8.0 was published on 16 December 2026 at exact commit

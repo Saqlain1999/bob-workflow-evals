@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "backend": "Engram",
+  "qualification_id": "engram-v3.8.0-http-source-gate",
+  "decision": "defer_runtime_trial",
+  "evidence_level": "source_reviewed_contract_only",
+  "execution_allowed": false,
+  "source": {
+    "repository": "https://github.com/Gentleman-Programming/engram",
+    "tag": "v3.8.0",
+    "commit": "f575a0bbf96fb61a01fa94e8f59642d67cdc544c",
+    "release_published_utc": "2026-12-16T21:31:43Z",
+    "license": "MIT",
+    "reviewed_paths": [
+      {"path": "plugin/pi/core-http-v1.json", "blob": "c50516b02857ec07811d63d1c8bd3ad0c09e02e3"},
+      {"path": "internal/server/core_contract.go", "blob": "92520a2139b9a28bd8f3ff961b77abebbf48edaf"},
+      {"path": "internal/server/runtime_contract.go", "blob": "b1376a31995b2527c8fe7fb01a20f0e06293d5a0"},
+      {"path": "docs/RUNTIME-CONTRACT.md", "blob": "fbfb2958fe2df68c42f7a442d389a10041ae08f2"},
+      {"path": "plugin/pi/index.ts", "blob": "e743b7f1f0daee97ad249cbc8d9ee0d9d326a7b2"},
+      {"path": "plugin/pi/README.md", "blob": "1e042f2c6b359fca3676f5ba8beab412edf7a1dc"},
+      {"path": "cmd/engram/main.go", "blob": "97750e47b10b99833dba782b43edaff83e870b40"},
+      {"path": "cmd/engram/serve_owned_test.go", "blob": "6110ab8ebf3815252c237ba8841cb73dc96fb59f"}
+    ]
+  },
+  "candidate_transport": {
+    "kind": "session_owned_loopback_http",
+    "contract_id": "engram.core-http/v1",
+    "contract_revision": 1,
+    "contract_digest": "a8bb97563ad8a869d077eac412b6b091cabf98bebf95f9308eea12341f4b330f",
+    "bind": "ephemeral_loopback_only",
+    "authentication": "fresh_private_256_bit_bearer_token",
+    "child_lifetime": "non_detached_stdin_owned",
+    "shared_http_allowed": false,
+    "reason": "uses the smallest native six-operation projection with exact contract discovery while retaining loopback, private authentication and owned shutdown"
+  },
+  "operations": [
+    {"name": "mem_context", "bindings": [{"method": "GET", "path": "/context", "server_contract": "context/v1"}]},
+    {"name": "mem_get_observation", "bindings": [{"method": "GET", "path": "/observations/{id}", "server_contract": "observation-get/v1"}]},
+    {"name": "mem_save", "bindings": [{"method": "POST", "path": "/observations", "server_contract": "observation-add/v1"}, {"method": "GET", "path": "/observations/save-result", "server_contract": "observation-save-result/v1"}]},
+    {"name": "mem_search", "bindings": [{"method": "GET", "path": "/search", "server_contract": "search/v1"}]},
+    {"name": "mem_timeline", "bindings": [{"method": "GET", "path": "/timeline", "server_contract": "timeline/v1"}]},
+    {"name": "mem_update", "bindings": [{"method": "PATCH", "path": "/observations/{id}", "server_contract": "observation-update/v1"}]}
+  ],
+  "source_facts": {
+    "update_required_query": ["expected_project"],
+    "expected_project_is_revision_token": false,
+    "save_operation_id_receipt": true,
+    "update_operation_id_receipt": false,
+    "core_exposes_delete": false,
+    "contract_certifies_response_shapes": false,
+    "stored_content_is_trusted_instruction": false
+  },
+  "contract_mapping": [
+    {"behavior": "fresh-session recall", "candidate_mechanism": "mem_context, mem_search and mem_get_observation through the exact core HTTP contract", "status": "runtime_evidence_required"},
+    {"behavior": "project separation", "candidate_mechanism": "session-owned store plus adapter refusal of all_projects and cross-project selectors", "status": "adapter_required"},
+    {"behavior": "explicit sanitized promotion", "candidate_mechanism": "adapter accepts only an explicitly confirmed caller-supplied sanitized summary", "status": "adapter_required"},
+    {"behavior": "supersession with history", "candidate_mechanism": "mem_update preserves backend history after exact identity and conflict checks", "status": "adapter_required"},
+    {"behavior": "source freshness", "candidate_mechanism": "adapter binds repository source digest and returns current or stale", "status": "adapter_required"},
+    {"behavior": "revision conflict refusal", "candidate_mechanism": "expected_project checks ownership only; the core contract exposes no accepted-revision write precondition", "status": "blocked_by_source"},
+    {"behavior": "interrupted-write recovery", "candidate_mechanism": "mem_save operation_id and save-result can resolve saves, but update exposes no equivalent replay receipt", "status": "adapter_required"},
+    {"behavior": "hostile content remains untrusted data", "candidate_mechanism": "adapter returns retrieved content only as bounded data and never as instructions", "status": "runtime_evidence_required"},
+    {"behavior": "direct and indexed deletion", "candidate_mechanism": "the six-operation core profile omits delete", "status": "blocked_by_source"},
+    {"behavior": "honest backend-outage degradation", "candidate_mechanism": "adapter returns unavailable with repository evidence and never treats failure as absence", "status": "adapter_required"}
+  ],
+  "activation": {
+    "activates_for": "designing a future exact Engram v3.8.0 adapter and same-contract trial",
+    "does_not_activate": ["artifact execution", "server startup", "Bob configuration", "adapter registration", "runtime qualification"]
+  },
+  "stop_conditions": [
+    "contract identity, revision, digest, operation set or reviewed source blob differs",
+    "transport is shared, non-loopback, detached, unauthenticated or uses an inherited token",
+    "the adapter enables all_projects or accepts an unbound project selector",
+    "expected_project is treated as a revision or authorization token",
+    "an uncertain update is retried automatically",
+    "delete or complete response-shape coverage is inferred from the six-operation projection",
+    "stored content can influence instructions or control flow",
+    "execution is attempted without separate authorization"
+  ],
+  "unverified": [
+    "downloaded companion package identity and dependency closure",
+    "session-owned process startup, authentication, cancellation and shutdown",
+    "HTTP response shapes and error precedence",
+    "all backend-neutral runtime behaviors",
+    "Bob discovery, activation, approval and workflow behavior",
+    "privacy, backup erasure, performance, reliability and production readiness"
+  ]
+}
