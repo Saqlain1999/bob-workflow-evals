@@ -70,6 +70,20 @@ class EngramV38SourceGateTests(unittest.TestCase):
             "deletion must remain source-blocked",
         )
 
+    def test_cross_project_exact_id_read_cannot_enter_confined_adapter(self):
+        self.invalid(
+            lambda value: value["source_facts"].update({"observation_get_honors_project_selector": True}),
+            "source facts differ",
+        )
+        self.invalid(
+            lambda value: value["source_facts"].update({"direct_observation_get_allowed_in_confined_adapter": True}),
+            "source facts differ",
+        )
+        self.invalid(
+            lambda value: next(item for item in value["contract_mapping"] if item["behavior"] == "project separation").update({"candidate_mechanism": "trust the caller project"}),
+            "cross-project exact-ID reads must remain blocked",
+        )
+
     def test_unknown_fields_and_duplicate_json_names_fail_closed(self):
         self.invalid(lambda value: value.update({"runtime_ready": True}), "root fields differ")
         self.invalid(

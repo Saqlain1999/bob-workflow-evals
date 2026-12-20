@@ -38,7 +38,10 @@ REVIEWED_PATHS = [
     ("plugin/pi/core-http-v1.json", "c50516b02857ec07811d63d1c8bd3ad0c09e02e3"),
     ("internal/server/core_contract.go", "92520a2139b9a28bd8f3ff961b77abebbf48edaf"),
     ("internal/server/runtime_contract.go", "b1376a31995b2527c8fe7fb01a20f0e06293d5a0"),
+    ("internal/server/server.go", "70e679b20c321fc82e3a11507b3a2c77e1bb67cf"),
+    ("internal/mcp/read_parity_test.go", "9593fa68bb21d762ae721fc362d9e6518c9a197c"),
     ("docs/RUNTIME-CONTRACT.md", "fbfb2958fe2df68c42f7a442d389a10041ae08f2"),
+    ("docs/PI-TOOL-PROJECTIONS.md", "e61219d30de55ccdeabbbfe03920801a50fba6a9"),
     ("plugin/pi/index.ts", "e743b7f1f0daee97ad249cbc8d9ee0d9d326a7b2"),
     ("plugin/pi/README.md", "1e042f2c6b359fca3676f5ba8beab412edf7a1dc"),
     ("cmd/engram/main.go", "97750e47b10b99833dba782b43edaff83e870b40"),
@@ -92,7 +95,7 @@ def validate(profile: dict[str, object]) -> None:
         or source["release_published_utc"] != "2026-12-16T21:31:43Z"
         or source["license"] != "MIT"
         or not isinstance(source["reviewed_paths"], list)
-        or len(source["reviewed_paths"]) != 8
+        or len(source["reviewed_paths"]) != 11
     ):
         raise SourceGateError("source identity differs")
     observed_paths = []
@@ -156,6 +159,11 @@ def validate(profile: dict[str, object]) -> None:
         "update_operation_id_receipt": False,
         "core_exposes_delete": False,
         "contract_certifies_response_shapes": False,
+        "observation_get_honors_project_selector": False,
+        "compact_search_honors_project_selector": True,
+        "timeline_honors_project_selector": True,
+        "core_all_projects_selector_exists": True,
+        "direct_observation_get_allowed_in_confined_adapter": False,
         "stored_content_is_trusted_instruction": False,
     }
     if not isinstance(facts, dict) or list(facts) != list(expected_facts):
@@ -178,6 +186,9 @@ def validate(profile: dict[str, object]) -> None:
         raise SourceGateError("revision conflict must remain source-blocked")
     if status_by_behavior["direct and indexed deletion"] != "blocked_by_source":
         raise SourceGateError("deletion must remain source-blocked")
+    separation = next(item for item in mappings if item["behavior"] == "project separation")
+    if separation["status"] != "adapter_required" or "blocks mem_get_observation" not in separation["candidate_mechanism"]:
+        raise SourceGateError("cross-project exact-ID reads must remain blocked")
 
     activation = profile["activation"]
     if not isinstance(activation, dict) or list(activation) != ["activates_for", "does_not_activate"]:

@@ -176,7 +176,10 @@ so it does not inherit the v3.7.2 profile or adapter evidence and remains
 unexecuted pending a new same-contract review.
 Its non-executing HTTP source profile selects only the private session-owned
 loopback core contract and records the remaining revision, deletion and adapter
-gaps; it is not a runtime profile or adapter registration.
+gaps; it is not a runtime profile or adapter registration. Exact handler and
+parity-test review also keeps direct observation-by-ID outside a confined
+adapter because that route returns the ID-selected record even when a different
+project is supplied.
 
 The superseded
 [Engram v3.7.2 qualification gate](qualifications/engram-v3.7.2/README.md)

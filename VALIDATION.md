@@ -1,5 +1,36 @@
 # Local software validation
 
+## Engram v3.8.0 exact-ID confinement correction — 20 December 2026 (UTC)
+
+Exact handler and parity-test source at stable commit
+`f575a0bbf96fb61a01fa94e8f59642d67cdc544c` exposed a material boundary that
+the initial core-contract review did not make explicit. The HTTP/MCP parity
+regression deliberately proves that an observation ID anchors the record even
+when the caller supplies another project. `GET /observations/{id}` therefore
+does not provide project confinement. Compact search and timeline do use the
+resolved project; timeline returns 404 when its focus is outside that project.
+
+The source profile now pins the exact server handler, parity regression and Pi
+projection documentation. It requires one explicit project, refuses
+`all_projects`, keeps direct `mem_get_observation` outside a confined adapter,
+and rejects any profile edit that relabels the cross-project exact-ID behavior
+as safe. No source or response bytes were copied into a runtime adapter, and no
+Engram or third-party process ran.
+
+Exact local evidence on the corrected tree:
+
+- focused source-gate suite: 8/8 passed;
+- ResourceWarning-fatal combined suite: 168/168 passed;
+- Git-less exact-content archive: 168/168 passed;
+- Python 3.10 grammar parsed 36 files; nine JSON files parsed; 53 local
+  links across 32 Markdown files resolved with none missing;
+- the negative control rejected both a false project-enforcement claim and an
+  attempt to expose direct observation lookup through the confined mapping;
+- complete correction diff reviewed; `git diff --check` passed.
+
+Hosted validation and the final exact head/tree are recorded in PR #23 after
+publication. Any earlier run remains historical evidence for its earlier tree.
+
 ## Engram v3.8.0 HTTP source gate — 19 December 2026 (UTC)
 
 Exact v3.8.0 source was reviewed at commit

@@ -82,6 +82,13 @@ runtime boundary:
   process fixtures did not qualify that path.
 - Project resolution, project-scoped timelines, cancellation, store readiness,
   integration startup and response contracts changed across the release.
+- Exact source and the HTTP/MCP parity regression show that
+  `GET /observations/{id}` is identity-anchored: supplying another project does
+  not constrain the returned record. In contrast, compact search and timeline
+  use the resolved project, and timeline returns 404 for a focus outside it.
+  A confined adapter must therefore refuse `all_projects`, require one explicit
+  project for context/search/timeline and keep direct `mem_get_observation`
+  disabled until the server enforces project ownership for exact-ID reads.
 
 The v3.7.2 policy ideas may inform a future adapter, but their exact fixtures,
 source pins and runtime protocol cannot be relabelled as v3.8.0 evidence.
@@ -96,14 +103,18 @@ fresh private 256-bit bearer token. Shared, detached, non-loopback,
 unauthenticated or inherited-token variants are outside this gate.
 
 The native projection removes a hand-maintained route list, but it deliberately
-does not certify handler response shapes or general MCP parity. Four product
-gaps remain:
+does not certify handler response shapes or general MCP parity. Exact handler
+and parity-test review also found a cross-project exact-ID disclosure boundary.
+Five product gaps remain:
 
 - `expected_project` is an atomic ownership assertion, not an accepted-revision
   token, so it cannot prove revision-conflict refusal;
 - the `operation_id` and save-result receipt resolve uncertain saves, but the
   update route exposes no equivalent idempotent receipt;
 - the six-operation core profile omits deletion; and
+- `mem_get_observation` returns the ID-selected record even when the caller
+  supplies a different project, so it cannot enter a project-confined adapter;
+  and
 - sanitized promotion, source freshness, project-selector confinement and
   honest outage degradation still require adapter policy.
 
@@ -134,7 +145,8 @@ Before a runtime trial:
 
 Stop if an artifact byte differs, the contract digest is unknown, project
 identity cannot be bound, a mutation outcome is uncertain without its original
-operation ID, or any required behavior needs an unreviewed inference.
+operation ID, an adapter exposes the cross-project exact-ID read, or any
+required behavior needs an unreviewed inference.
 
 ## Evidence limits
 
