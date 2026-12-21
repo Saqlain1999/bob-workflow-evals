@@ -84,6 +84,20 @@ class EngramV38SourceGateTests(unittest.TestCase):
             "cross-project exact-ID reads must remain blocked",
         )
 
+    def test_ambiguous_update_404_cannot_be_treated_as_absence(self):
+        self.invalid(
+            lambda value: value["source_facts"].update({"update_unclassified_error_status": 500}),
+            "source facts differ",
+        )
+        self.invalid(
+            lambda value: value["source_facts"].update({"update_404_proves_observation_absent": True}),
+            "source facts differ",
+        )
+        self.invalid(
+            lambda value: next(item for item in value["contract_mapping"] if item["behavior"] == "honest backend-outage degradation").update({"candidate_mechanism": "treat 404 as absent"}),
+            "ambiguous update 404 must fail closed",
+        )
+
     def test_unknown_fields_and_duplicate_json_names_fail_closed(self):
         self.invalid(lambda value: value.update({"runtime_ready": True}), "root fields differ")
         self.invalid(

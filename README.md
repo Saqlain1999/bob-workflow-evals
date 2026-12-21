@@ -179,7 +179,9 @@ loopback core contract and records the remaining revision, deletion and adapter
 gaps; it is not a runtime profile or adapter registration. Exact handler and
 parity-test review also keeps direct observation-by-ID outside a confined
 adapter because that route returns the ID-selected record even when a different
-project is supplied.
+project is supplied. Exact handler and store review additionally prevents an
+update 404 from being interpreted as proof of absence because unclassified
+store failures share that status.
 
 The superseded
 [Engram v3.7.2 qualification gate](qualifications/engram-v3.7.2/README.md)

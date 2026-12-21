@@ -31,6 +31,8 @@ an adapter.
   `a6e3fb39799ecbde4d91509c8a260a5aba1d9bda`
 - Exact `internal/mcp/mcp.go` blob:
   `be966cd3d055b4263224f19880b94ec34fa579f2`
+- Exact `internal/store/store.go` blob:
+  `4c36c2bd9ae3e0f779e2562aac4c5a08665a686b`
 - Exact core HTTP projection blob:
   `c50516b02857ec07811d63d1c8bd3ad0c09e02e3`
 - Exact runtime-contract documentation blob:
@@ -89,6 +91,12 @@ runtime boundary:
   A confined adapter must therefore refuse `all_projects`, require one explicit
   project for context/search/timeline and keep direct `mem_get_observation`
   disabled until the server enforces project ownership for exact-ID reads.
+- The update handler distinguishes its documented input and ownership errors,
+  but sends every other error through HTTP 404. The store path can return
+  transaction, query, version-capture, update, readback and sync-enqueue
+  failures through that default branch. An adapter therefore cannot treat an
+  update 404 as proof that an observation is absent; without a separately
+  reviewed stable error code it must fail closed as unavailable.
 
 The v3.7.2 policy ideas may inform a future adapter, but their exact fixtures,
 source pins and runtime protocol cannot be relabelled as v3.8.0 evidence.
@@ -111,10 +119,11 @@ Five product gaps remain:
   token, so it cannot prove revision-conflict refusal;
 - the `operation_id` and save-result receipt resolve uncertain saves, but the
   update route exposes no equivalent idempotent receipt;
-- the six-operation core profile omits deletion; and
+- the six-operation core profile omits deletion;
 - `mem_get_observation` returns the ID-selected record even when the caller
   supplies a different project, so it cannot enter a project-confined adapter;
-  and
+- unclassified update/store failures share HTTP 404 with missing-record
+  outcomes, so absence and outage are not source-distinguishable; and
 - sanitized promotion, source freshness, project-selector confinement and
   honest outage degradation still require adapter policy.
 
@@ -145,8 +154,9 @@ Before a runtime trial:
 
 Stop if an artifact byte differs, the contract digest is unknown, project
 identity cannot be bound, a mutation outcome is uncertain without its original
-operation ID, an adapter exposes the cross-project exact-ID read, or any
-required behavior needs an unreviewed inference.
+operation ID, an adapter exposes the cross-project exact-ID read, an ambiguous
+update 404 is treated as proof of absence, or any required behavior needs an
+unreviewed inference.
 
 ## Evidence limits
 

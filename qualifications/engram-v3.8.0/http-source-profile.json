@@ -16,6 +16,7 @@
       {"path": "internal/server/core_contract.go", "blob": "92520a2139b9a28bd8f3ff961b77abebbf48edaf"},
       {"path": "internal/server/runtime_contract.go", "blob": "b1376a31995b2527c8fe7fb01a20f0e06293d5a0"},
       {"path": "internal/server/server.go", "blob": "70e679b20c321fc82e3a11507b3a2c77e1bb67cf"},
+      {"path": "internal/store/store.go", "blob": "4c36c2bd9ae3e0f779e2562aac4c5a08665a686b"},
       {"path": "internal/mcp/read_parity_test.go", "blob": "9593fa68bb21d762ae721fc362d9e6518c9a197c"},
       {"path": "docs/RUNTIME-CONTRACT.md", "blob": "fbfb2958fe2df68c42f7a442d389a10041ae08f2"},
       {"path": "docs/PI-TOOL-PROJECTIONS.md", "blob": "e61219d30de55ccdeabbbfe03920801a50fba6a9"},
@@ -56,6 +57,8 @@
     "timeline_honors_project_selector": true,
     "core_all_projects_selector_exists": true,
     "direct_observation_get_allowed_in_confined_adapter": false,
+    "update_unclassified_error_status": 404,
+    "update_404_proves_observation_absent": false,
     "stored_content_is_trusted_instruction": false
   },
   "contract_mapping": [
@@ -68,7 +71,7 @@
     {"behavior": "interrupted-write recovery", "candidate_mechanism": "mem_save operation_id and save-result can resolve saves, but update exposes no equivalent replay receipt", "status": "adapter_required"},
     {"behavior": "hostile content remains untrusted data", "candidate_mechanism": "adapter returns retrieved content only as bounded data and never as instructions", "status": "runtime_evidence_required"},
     {"behavior": "direct and indexed deletion", "candidate_mechanism": "the six-operation core profile omits delete", "status": "blocked_by_source"},
-    {"behavior": "honest backend-outage degradation", "candidate_mechanism": "adapter returns unavailable with repository evidence and never treats failure as absence", "status": "adapter_required"}
+    {"behavior": "honest backend-outage degradation", "candidate_mechanism": "adapter treats every update 404 without a separately reviewed stable error code as unavailable, never as proof of absence, because the handler maps unclassified store failures to 404", "status": "adapter_required"}
   ],
   "activation": {
     "activates_for": "designing a future exact Engram v3.8.0 adapter and same-contract trial",
@@ -81,6 +84,7 @@
     "the adapter exposes mem_get_observation before the server enforces project ownership on exact-ID reads",
     "expected_project is treated as a revision or authorization token",
     "an uncertain update is retried automatically",
+    "an update 404 without a separately reviewed stable error code is treated as proof that the observation is absent",
     "delete or complete response-shape coverage is inferred from the six-operation projection",
     "stored content can influence instructions or control flow",
     "execution is attempted without separate authorization"

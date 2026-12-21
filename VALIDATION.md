@@ -1,5 +1,31 @@
 # Local software validation
 
+## Engram v3.8.0 ambiguous-update correction — 21 December 2026 (UTC)
+
+Exact stable handler and store source showed that `mem_update` does not expose
+a reliable not-found signal. The HTTP handler maps documented validation and
+ownership failures separately, then sends every unclassified store error
+through HTTP 404. The store path can surface transaction, query,
+version-capture, update, readback and sync-enqueue failures through that branch.
+An adapter must therefore treat an update 404 without a separately reviewed
+stable error code as unavailable, never as evidence that a record is absent.
+
+The source profile now pins exact `internal/store/store.go`, records the 404
+ambiguity, and rejects both a false 500 claim and an adapter policy that turns
+the ambiguous response into absence. No Engram process or HTTP exchange ran.
+
+Exact local evidence on the corrected tree:
+
+- focused source-gate suite: 9/9 passed;
+- ResourceWarning-fatal combined suite: 169/169 passed;
+- the negative controls rejected a false 500 mapping, a false absence claim
+  and an adapter policy that treats the ambiguous 404 as absence;
+- complete correction diff reviewed; `git diff --check` passed.
+
+Final exact-head portable/archive checks and hosted results are recorded in PR
+#23 after publication. Earlier runs remain historical evidence for earlier
+trees.
+
 ## Engram v3.8.0 exact-ID confinement correction — 20 December 2026 (UTC)
 
 Exact handler and parity-test source at stable commit

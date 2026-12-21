@@ -39,6 +39,7 @@ REVIEWED_PATHS = [
     ("internal/server/core_contract.go", "92520a2139b9a28bd8f3ff961b77abebbf48edaf"),
     ("internal/server/runtime_contract.go", "b1376a31995b2527c8fe7fb01a20f0e06293d5a0"),
     ("internal/server/server.go", "70e679b20c321fc82e3a11507b3a2c77e1bb67cf"),
+    ("internal/store/store.go", "4c36c2bd9ae3e0f779e2562aac4c5a08665a686b"),
     ("internal/mcp/read_parity_test.go", "9593fa68bb21d762ae721fc362d9e6518c9a197c"),
     ("docs/RUNTIME-CONTRACT.md", "fbfb2958fe2df68c42f7a442d389a10041ae08f2"),
     ("docs/PI-TOOL-PROJECTIONS.md", "e61219d30de55ccdeabbbfe03920801a50fba6a9"),
@@ -95,7 +96,7 @@ def validate(profile: dict[str, object]) -> None:
         or source["release_published_utc"] != "2026-12-16T21:31:43Z"
         or source["license"] != "MIT"
         or not isinstance(source["reviewed_paths"], list)
-        or len(source["reviewed_paths"]) != 11
+        or len(source["reviewed_paths"]) != 12
     ):
         raise SourceGateError("source identity differs")
     observed_paths = []
@@ -164,6 +165,8 @@ def validate(profile: dict[str, object]) -> None:
         "timeline_honors_project_selector": True,
         "core_all_projects_selector_exists": True,
         "direct_observation_get_allowed_in_confined_adapter": False,
+        "update_unclassified_error_status": 404,
+        "update_404_proves_observation_absent": False,
         "stored_content_is_trusted_instruction": False,
     }
     if not isinstance(facts, dict) or list(facts) != list(expected_facts):
@@ -189,6 +192,9 @@ def validate(profile: dict[str, object]) -> None:
     separation = next(item for item in mappings if item["behavior"] == "project separation")
     if separation["status"] != "adapter_required" or "blocks mem_get_observation" not in separation["candidate_mechanism"]:
         raise SourceGateError("cross-project exact-ID reads must remain blocked")
+    outage = next(item for item in mappings if item["behavior"] == "honest backend-outage degradation")
+    if outage["status"] != "adapter_required" or "never as proof of absence" not in outage["candidate_mechanism"]:
+        raise SourceGateError("ambiguous update 404 must fail closed")
 
     activation = profile["activation"]
     if not isinstance(activation, dict) or list(activation) != ["activates_for", "does_not_activate"]:
