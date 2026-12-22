@@ -1,5 +1,102 @@
 # Local software validation
 
+## Engram v3.8.0 save-receipt normalizer — 22 December 2026 (UTC)
+
+Exact v3.8.0 handler review supports one narrow interrupted-write boundary:
+save returns `id` plus `saved`, and save-result returns either `id` plus
+`committed`, a coded pending 404, or an expired 410. A standard-library offline
+normalizer now accepts only those reviewed envelopes, rejects malformed or
+changed JSON, reports every ambiguous outcome as unavailable and never enables
+automatic retry. It does not start Engram, perform HTTP, register an adapter or
+normalize updates.
+
+Final exact-head local/archive and hosted evidence is recorded in PR #24 after
+publication. Any predecessor result remains historical evidence for its tree.
+
+## Engram v3.8.0 ambiguous-update correction — 21 December 2026 (UTC)
+
+Exact stable handler and store source showed that `mem_update` does not expose
+a reliable not-found signal. The HTTP handler maps documented validation and
+ownership failures separately, then sends every unclassified store error
+through HTTP 404. The store path can surface transaction, query,
+version-capture, update, readback and sync-enqueue failures through that branch.
+An adapter must therefore treat an update 404 without a separately reviewed
+stable error code as unavailable, never as evidence that a record is absent.
+
+The source profile now pins exact `internal/store/store.go`, records the 404
+ambiguity, and rejects both a false 500 claim and an adapter policy that turns
+the ambiguous response into absence. No Engram process or HTTP exchange ran.
+
+Exact local evidence on the corrected tree:
+
+- focused source-gate suite: 9/9 passed;
+- ResourceWarning-fatal combined suite: 169/169 passed;
+- the negative controls rejected a false 500 mapping, a false absence claim
+  and an adapter policy that treats the ambiguous 404 as absence;
+- complete correction diff reviewed; `git diff --check` passed.
+
+Final exact-head portable/archive checks and hosted results are recorded in PR
+#23 after publication. Earlier runs remain historical evidence for earlier
+trees.
+
+## Engram v3.8.0 exact-ID confinement correction — 20 December 2026 (UTC)
+
+Exact handler and parity-test source at stable commit
+`f575a0bbf96fb61a01fa94e8f59642d67cdc544c` exposed a material boundary that
+the initial core-contract review did not make explicit. The HTTP/MCP parity
+regression deliberately proves that an observation ID anchors the record even
+when the caller supplies another project. `GET /observations/{id}` therefore
+does not provide project confinement. Compact search and timeline do use the
+resolved project; timeline returns 404 when its focus is outside that project.
+
+The source profile now pins the exact server handler, parity regression and Pi
+projection documentation. It requires one explicit project, refuses
+`all_projects`, keeps direct `mem_get_observation` outside a confined adapter,
+and rejects any profile edit that relabels the cross-project exact-ID behavior
+as safe. No source or response bytes were copied into a runtime adapter, and no
+Engram or third-party process ran.
+
+Exact local evidence on the corrected tree:
+
+- focused source-gate suite: 8/8 passed;
+- ResourceWarning-fatal combined suite: 168/168 passed;
+- Git-less exact-content archive: 168/168 passed;
+- Python 3.10 grammar parsed 36 files; nine JSON files parsed; 53 local
+  links across 32 Markdown files resolved with none missing;
+- the negative control rejected both a false project-enforcement claim and an
+  attempt to expose direct observation lookup through the confined mapping;
+- complete correction diff reviewed; `git diff --check` passed.
+
+Hosted validation and the final exact head/tree are recorded in PR #23 after
+publication. Any earlier run remains historical evidence for its earlier tree.
+
+## Engram v3.8.0 HTTP source gate — 19 December 2026 (UTC)
+
+Exact v3.8.0 source was reviewed at commit
+`f575a0bbf96fb61a01fa94e8f59642d67cdc544c`. The reviewed native core
+projection exposes six HTTP operations under contract
+`engram.core-http/v1`, revision 1, digest
+`a8bb97563ad8a869d077eac412b6b091cabf98bebf95f9308eea12341f4b330f`.
+
+The source profile selects a future ephemeral loopback, session-owned child
+with a fresh private bearer token. It rejects shared HTTP, changed operations
+or bindings, treating `expected_project` as revision evidence, inventing a
+core delete operation, unknown fields and duplicate JSON names. Revision
+conflict and deletion remain source-blocked; no adapter is registered.
+
+Validation at the proposed tree:
+
+- focused source-gate suite: 7/7 passed;
+- ResourceWarning-fatal combined suite: 167/167 passed;
+- Python 3.10 grammar parsed 36 files; nine JSON files parsed; 53 local
+  links across 32 Markdown files resolved with none missing;
+- no Engram, Pi companion, HTTP server, MCP client, Bob client, archive member
+  or model was executed.
+
+This is source and offline structural evidence. It is not process lifecycle,
+HTTP response, project-isolation, Bob compatibility, backend qualification or
+production-readiness evidence.
+
 ## Engram v3.8.0 stable release gate — 18 December 2026 (UTC)
 
 Engram v3.8.0 was published on 16 December 2026 at exact commit

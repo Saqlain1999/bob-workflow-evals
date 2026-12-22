@@ -10,6 +10,20 @@ inherit the v3.7.2 profile, adapter, transport fixtures or process evidence.
 No archive member, script, package, Engram process, MCP server, Bob client or
 model was executed.
 
+The adjacent
+[HTTP source profile](http-source-profile.json) selects the smallest acceptable
+future transport boundary: an ephemeral loopback, session-owned HTTP child with
+a fresh private bearer token and the exact six-operation core contract. The
+standard-library [validator](../../scripts/validate_engram_v3_8_source_gate.py)
+keeps that source decision fail closed. It does not start the server or register
+an adapter.
+
+The [save-receipt normalizer](SAVE-RECEIPT-NORMALIZER.md) implements only the
+source-defined save and save-result envelopes behind caller-supplied HTTP
+status/body bytes. It keeps a missing receipt pending, makes every ambiguous
+result unavailable and never authorizes automatic retry. It does not perform an
+exchange or clear the update, deletion, project-confinement or adapter gates.
+
 ## Exact source and release
 
 - Repository: <https://github.com/Gentleman-Programming/engram>
@@ -23,6 +37,8 @@ model was executed.
   `a6e3fb39799ecbde4d91509c8a260a5aba1d9bda`
 - Exact `internal/mcp/mcp.go` blob:
   `be966cd3d055b4263224f19880b94ec34fa579f2`
+- Exact `internal/store/store.go` blob:
+  `4c36c2bd9ae3e0f779e2562aac4c5a08665a686b`
 - Exact core HTTP projection blob:
   `c50516b02857ec07811d63d1c8bd3ad0c09e02e3`
 - Exact runtime-contract documentation blob:
@@ -74,9 +90,52 @@ runtime boundary:
   process fixtures did not qualify that path.
 - Project resolution, project-scoped timelines, cancellation, store readiness,
   integration startup and response contracts changed across the release.
+- Exact source and the HTTP/MCP parity regression show that
+  `GET /observations/{id}` is identity-anchored: supplying another project does
+  not constrain the returned record. In contrast, compact search and timeline
+  use the resolved project, and timeline returns 404 for a focus outside it.
+  A confined adapter must therefore refuse `all_projects`, require one explicit
+  project for context/search/timeline and keep direct `mem_get_observation`
+  disabled until the server enforces project ownership for exact-ID reads.
+- The update handler distinguishes its documented input and ownership errors,
+  but sends every other error through HTTP 404. The store path can return
+  transaction, query, version-capture, update, readback and sync-enqueue
+  failures through that default branch. An adapter therefore cannot treat an
+  update 404 as proof that an observation is absent; without a separately
+  reviewed stable error code it must fail closed as unavailable.
 
 The v3.7.2 policy ideas may inform a future adapter, but their exact fixtures,
 source pins and runtime protocol cannot be relabelled as v3.8.0 evidence.
+
+## Transport decision
+
+Adopt the native core HTTP contract as **reviewed metadata**, but defer its
+runtime adapter. A future first trial must use the session-owned mode rather
+than shared HTTP: the reviewed companion launches a non-detached child on an
+ephemeral loopback address, retains its stdin ownership pipe and supplies a
+fresh private 256-bit bearer token. Shared, detached, non-loopback,
+unauthenticated or inherited-token variants are outside this gate.
+
+The native projection removes a hand-maintained route list, but it deliberately
+does not certify handler response shapes or general MCP parity. Exact handler
+and parity-test review also found a cross-project exact-ID disclosure boundary.
+Five product gaps remain:
+
+- `expected_project` is an atomic ownership assertion, not an accepted-revision
+  token, so it cannot prove revision-conflict refusal;
+- the `operation_id` and save-result receipt resolve uncertain saves, but the
+  update route exposes no equivalent idempotent receipt;
+- the six-operation core profile omits deletion;
+- `mem_get_observation` returns the ID-selected record even when the caller
+  supplies a different project, so it cannot enter a project-confined adapter;
+- unclassified update/store failures share HTTP 404 with missing-record
+  outcomes, so absence and outage are not source-distinguishable; and
+- sanitized promotion, source freshness, project-selector confinement and
+  honest outage degradation still require adapter policy.
+
+The source profile maps all ten backend-neutral behaviors and keeps revision
+conflict and deletion source-blocked. It is not added to schema 12's reviewed
+adapter registry.
 
 ## Activation and stop conditions
 
@@ -101,7 +160,9 @@ Before a runtime trial:
 
 Stop if an artifact byte differs, the contract digest is unknown, project
 identity cannot be bound, a mutation outcome is uncertain without its original
-operation ID, or any required behavior needs an unreviewed inference.
+operation ID, an adapter exposes the cross-project exact-ID read, an ambiguous
+update 404 is treated as proof of absence, or any required behavior needs an
+unreviewed inference.
 
 ## Evidence limits
 
