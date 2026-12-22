@@ -18,6 +18,12 @@ standard-library [validator](../../scripts/validate_engram_v3_8_source_gate.py)
 keeps that source decision fail closed. It does not start the server or register
 an adapter.
 
+The [save-receipt normalizer](SAVE-RECEIPT-NORMALIZER.md) implements only the
+source-defined save and save-result envelopes behind caller-supplied HTTP
+status/body bytes. It keeps a missing receipt pending, makes every ambiguous
+result unavailable and never authorizes automatic retry. It does not perform an
+exchange or clear the update, deletion, project-confinement or adapter gates.
+
 ## Exact source and release
 
 - Repository: <https://github.com/Gentleman-Programming/engram>

@@ -1,5 +1,18 @@
 # Local software validation
 
+## Engram v3.8.0 save-receipt normalizer — 22 December 2026 (UTC)
+
+Exact v3.8.0 handler review supports one narrow interrupted-write boundary:
+save returns `id` plus `saved`, and save-result returns either `id` plus
+`committed`, a coded pending 404, or an expired 410. A standard-library offline
+normalizer now accepts only those reviewed envelopes, rejects malformed or
+changed JSON, reports every ambiguous outcome as unavailable and never enables
+automatic retry. It does not start Engram, perform HTTP, register an adapter or
+normalize updates.
+
+Final exact-head local/archive and hosted evidence is recorded in PR #24 after
+publication. Any predecessor result remains historical evidence for its tree.
+
 ## Engram v3.8.0 ambiguous-update correction — 21 December 2026 (UTC)
 
 Exact stable handler and store source showed that `mem_update` does not expose
